@@ -1,0 +1,2614 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050308" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Galaxy New Year · 星河跨年 —— 2027 跨年粒子倒计时，零点烟花与新年信件" />
+  <title>Galaxy New Year · 星河跨年</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
+  </noscript>
+  <style>
+    /* ============================================================
+       星河跨年 · Galaxy New Year
+       尺度规则：间距 / 圆角 / 字号层级按 0.618 黄金分割幂次推导
+       （0.618^1≈0.618 · ^2≈0.382 · ^3≈0.236 · ^4≈0.146）
+       ============================================================ */
+    :root {
+      color-scheme: dark;
+      --view-w: 1vw;
+      --view-h: 1vh;
+      --view-safe-top: env(safe-area-inset-top, 0px);
+      --view-safe-right: env(safe-area-inset-right, 0px);
+      --view-safe-bottom: env(safe-area-inset-bottom, 0px);
+      /* 黄金分割间距 & 圆角 */
+      --s1: 5px;
+      --s2: 8px;
+      --s3: 13px;
+      --s4: 21px;
+      --s5: 34px;
+      --s6: 55px;
+      --r1: 8px;
+      --r2: 13px;
+      --r3: 21px;
+      --fh: 1.618;
+      --accent: #f8d47b;
+      --accent-soft: rgba(248, 212, 123, .24);
+      --greeting-color: #fdf2d6;
+      --greeting-shadow: 0 1px 2px #000, 0 0 6px #f6d37b, 0 0 18px #d78a35;
+      --sky-a: rgba(92, 72, 150, .30);
+      --sky-b: rgba(150, 96, 44, .20);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      overscroll-behavior: none; background: #040208; color: #f9f4ee;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* ---------- 夜空背景 ---------- */
+    .sky {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(52% 44% at 50% 47%, var(--sky-a) 0%, rgba(0, 0, 0, 0) 72%),
+        radial-gradient(88% 70% at 16% 86%, var(--sky-b) 0%, rgba(0, 0, 0, 0) 70%),
+        radial-gradient(70% 60% at 86% 12%, rgba(46, 40, 96, .22) 0%, rgba(0, 0, 0, 0) 70%),
+        radial-gradient(130% 110% at 50% 50%, #120d24 0%, #080513 46%, #030207 100%);
+    }
+    .sky::after {
+      content: ""; position: absolute; inset: 0; opacity: .055; mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #scene {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      outline: 0; touch-action: none; cursor: grab; z-index: 1;
+    }
+    #scene:active { cursor: grabbing; }
+
+    /* ---------- 左上主视觉：祝福语 + 倒计时 ---------- */
+    .hero {
+      position: fixed; left: calc(3.2 * var(--view-w)); top: calc(7.2 * var(--view-h));
+      z-index: 3; display: flex; flex-direction: column; align-items: flex-start;
+      gap: var(--s3); pointer-events: none;
+      transition: opacity .85s ease, transform .85s cubic-bezier(.22, 1, .36, 1);
+    }
+    .greeting {
+      margin: 0 0 0 -10px; padding: 4px 10px; max-width: min(62vw, 900px);
+      font-family: "Great Vibes", "Snell Roundhand", "Segoe Script", "Brush Script MT", "Long Cang", "STKaiti", "KaiTi", cursive;
+      font-weight: 400; font-size: clamp(34px, calc(4.1 * var(--view-w)), 66px); line-height: 1.16;
+      letter-spacing: .02em; color: var(--greeting-color); text-shadow: var(--greeting-shadow);
+      cursor: text; pointer-events: auto; -webkit-user-select: none; user-select: none;
+      border-radius: var(--r2); border: 1px solid transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: border-color .25s ease, background .25s ease, color .45s ease, text-shadow .45s ease;
+    }
+    .greeting:hover { border-color: rgba(255, 255, 255, .16); background: rgba(16, 10, 22, .30); }
+    .greeting[contenteditable="true"] {
+      white-space: normal; overflow: visible; outline: none; border-color: var(--accent);
+      background: rgba(12, 8, 18, .74); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      -webkit-user-select: text; user-select: text;
+    }
+    .countdown {
+      display: flex; flex-direction: column; gap: var(--s2); pointer-events: none;
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .countdown-head {
+      display: flex; align-items: center; gap: var(--s2); padding-left: 2px;
+      font-size: 13px; letter-spacing: .32em; color: var(--accent);
+      text-shadow: 0 0 13px var(--accent-soft), 0 1px 2px #000;
+    }
+    .countdown-head .cd-star { font-size: 9px; opacity: .78; letter-spacing: 0; }
+    .countdown-head .cd-star.dim { font-size: 7px; opacity: .5; }
+    .countdown-clock {
+      display: flex; align-items: flex-end; gap: var(--s2);
+      padding: var(--s2) var(--s4); border-radius: var(--r3);
+      border: 1px solid rgba(255, 232, 204, .17);
+      background: linear-gradient(135deg, rgba(22, 15, 36, .58), rgba(10, 7, 18, .34));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 13px 34px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .cd-unit { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 46px; }
+    .cd-num {
+      font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+      font-weight: 600; font-variant-numeric: tabular-nums;
+      font-size: clamp(24px, calc(2.3 * var(--view-w)), 38px); line-height: 1;
+      letter-spacing: .02em; color: var(--greeting-color);
+      text-shadow: 0 1px 2px #000, 0 0 14px var(--accent-soft);
+    }
+    .cd-lbl { font-size: 10px; letter-spacing: .22em; padding-left: .22em; color: rgba(246, 232, 218, .66); }
+    .cd-sep {
+      font: 600 clamp(18px, calc(1.5 * var(--view-w)), 25px) / 1 "Bahnschrift", "Segoe UI", sans-serif;
+      color: var(--accent); opacity: .68; padding-bottom: 15px;
+    }
+    .cd-note {
+      padding-left: 2px; font-size: 12px; letter-spacing: .28em;
+      color: rgba(246, 232, 218, .62); text-shadow: 0 1px 3px #000;
+    }
+    .countdown.is-celebrating .countdown-clock { display: none; }
+    .countdown.is-celebrating .countdown-head { font-size: 15px; letter-spacing: .4em; color: var(--greeting-color); }
+    body.ticking .countdown { opacity: .14; }
+
+    /* ---------- 顶部工具栏 ---------- */
+    .toolbar {
+      position: fixed; right: calc(clamp(10px, calc(2 * var(--view-w)), 24px) + 42px);
+      top: max(14px, var(--view-safe-top)); z-index: 4;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
+      width: max-content; max-width: calc(100vw - 84px);
+      padding: var(--s1) var(--s2); border-radius: 15px;
+      border: 1px solid rgba(255, 232, 204, .2); background: rgba(14, 10, 20, .66);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+      transition: opacity .85s ease, transform .85s cubic-bezier(.22, 1, .36, 1);
+    }
+    .toolbar-restore {
+      position: fixed; right: calc(clamp(10px, calc(2 * var(--view-w)), 24px) + 42px);
+      top: max(14px, var(--view-safe-top)); z-index: 4;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
+      min-height: 34px; padding: 0 var(--s3); border-radius: 999px;
+      border: 1px solid rgba(255, 232, 204, .22); background: rgba(14, 10, 20, .62);
+      color: rgba(246, 235, 224, .9); font-size: 12px; font-weight: 500;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .32);
+      transition: opacity .25s ease, background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    .toolbar-restore:hover { background: rgba(255, 235, 214, .16); border-color: var(--accent); }
+    .toolbar-restore:active { transform: scale(.96); }
+    body.toolbar-hidden .toolbar { opacity: 0; pointer-events: none; transform: translateY(-13px); }
+
+    .divider { width: 1px; height: 18px; background: rgba(255, 232, 204, .16); margin: 0 2px; }
+    .tool-btn, select {
+      appearance: none; -webkit-appearance: none; -moz-appearance: none;
+      background: transparent; color: #f6ebe0; border: 1px solid transparent;
+      border-radius: 9px; font: 500 12px/1.2 system-ui, -apple-system, "PingFang SC", sans-serif;
+      min-height: 32px; padding: 0 8px; cursor: pointer; white-space: nowrap;
+      transition: background .18s ease, border-color .18s ease, transform .12s ease, color .2s ease;
+    }
+    .tool-btn { display: inline-flex; align-items: center; gap: var(--s1); }
+    .tool-btn:hover { background: rgba(255, 235, 214, .12); }
+    .tool-btn:active { transform: scale(.96); }
+    .tool-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+    .tool-btn:disabled { opacity: .45; cursor: default; }
+    .icon-btn { min-width: 32px; justify-content: center; padding: 0 6px; }
+    select {
+      display: inline-block; white-space: nowrap; padding-right: 21px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e9d1ad' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-position: right 4px center; background-repeat: no-repeat;
+    }
+    select:hover { background-color: rgba(255, 235, 214, .12); }
+    option { color: #141218; background: #fff; }
+    .quality-wrap { display: inline-flex; align-items: center; gap: 3px; padding-left: 4px; }
+    .quality-title { font-size: 11px; color: rgba(240, 215, 190, .78); white-space: nowrap; }
+    .theme-group { display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+    .theme-dot {
+      width: 18px; height: 18px; border-radius: 50%; padding: 0; cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, .35);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .theme-dot:hover { transform: scale(1.14); }
+    .theme-dot.active { border-color: #fff; transform: scale(1.16); box-shadow: 0 0 10px var(--accent); }
+    .status {
+      position: absolute; right: 5px; top: calc(100% + 7px);
+      font-size: 11px; white-space: nowrap; pointer-events: none;
+      font-variant-numeric: tabular-nums; color: rgba(251, 232, 214, .5);
+      text-shadow: 0 1px 3px #000; transition: color .45s ease;
+    }
+
+    /* ---------- 右上角声音开关 ---------- */
+    .sound-toggle {
+      position: fixed; top: max(14px, var(--view-safe-top));
+      right: clamp(10px, calc(2 * var(--view-w)), 24px); z-index: 7;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      border: 1px solid rgba(255, 232, 204, .22); background: rgba(14, 10, 20, .62);
+      color: rgba(246, 235, 224, .76); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .32);
+      transition: top .35s cubic-bezier(.22, 1, .36, 1), background .18s ease, border-color .18s ease, color .18s ease, box-shadow .25s ease, transform .14s ease;
+    }
+    .sound-toggle:hover { background: rgba(255, 235, 214, .16); border-color: var(--accent); color: #fff; }
+    .sound-toggle:active { transform: scale(.94); }
+    .sound-toggle .sound-icon-on { display: none; }
+    .sound-toggle.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 12px rgba(0, 0, 0, .35), 0 0 10px var(--accent-soft); }
+    .sound-toggle.active .sound-icon-on { display: block; animation: sound-pulse 2.4s ease-in-out infinite; }
+    .sound-toggle.active .sound-icon-off { display: none; }
+    .sound-toggle.pending { color: var(--accent); border-color: rgba(255, 224, 178, .48); background: var(--accent-soft); }
+    .sound-toggle.pending .sound-icon-on { display: block; }
+    .sound-toggle.pending .sound-icon-off { display: none; }
+    @keyframes sound-pulse { 0%, to { transform: scale(1); opacity: .92; } 50% { transform: scale(1.09); opacity: 1; } }
+
+    /* ---------- 右侧开场信件（打字机） ---------- */
+    .intro-poetry {
+      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      -webkit-user-select: none; user-select: none;
+      opacity: 0; transition: opacity .65s ease, transform 1.1s ease, filter 1.1s ease;
+    }
+    .intro-poetry.is-visible { opacity: 1; }
+    .intro-poetry.is-fading { opacity: 0; transform: translateY(-8px); filter: blur(2px); transition-duration: 3s; }
+    .poetry-letter {
+      position: fixed; right: calc(2.6 * var(--view-w)); top: calc(18.5 * var(--view-h));
+      max-width: calc(26.5 * var(--view-w)); text-align: left;
+      pointer-events: auto; cursor: text; padding: var(--s3) var(--s4);
+      border-radius: var(--r2); border: 1px solid transparent;
+      transition: border-color .25s ease, background .25s ease;
+    }
+    .poetry-letter:hover { border-color: rgba(255, 232, 204, .2); background: rgba(14, 10, 22, .32); }
+    .intro-poetry.is-fading .poetry-letter { pointer-events: none; }
+    .poetry-to {
+      font-family: "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "FangSong", Georgia, serif;
+      font-size: clamp(20px, calc(2.1 * var(--view-w)), 30px);
+      color: var(--greeting-color); text-shadow: var(--greeting-shadow);
+      margin-bottom: var(--s3); letter-spacing: .04em;
+    }
+    .poetry-lines {
+      font-family: "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "FangSong", Georgia, serif;
+      font-size: clamp(18px, calc(1.66 * var(--view-w)), 25px); line-height: 1.84; letter-spacing: .08em;
+      color: rgba(255, 248, 238, .96);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .92), 0 0 18px var(--accent-soft);
+    }
+    .poetry-line { min-height: 1.86em; }
+    .poetry-sender {
+      margin-top: var(--s2); text-align: right;
+      font-family: "Long Cang", "STKaiti", "KaiTi", "Songti SC", Georgia, serif;
+      font-size: clamp(16px, calc(1.5 * var(--view-w)), 22px); letter-spacing: .06em;
+      color: var(--accent); opacity: 0; transform: translateY(4px);
+      transition: opacity .8s ease, transform .8s ease; text-shadow: 0 1px 6px rgba(0, 0, 0, .9);
+    }
+    .poetry-sender.show { opacity: .92; transform: none; }
+    .typing-cursor {
+      display: inline-block; width: 2px; height: .92em; margin-left: 3px; vertical-align: -.1em;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+      animation: poetry-blink .8s steps(2, start) infinite;
+    }
+    @keyframes poetry-blink { 0%, to { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ---------- 零点大字倒数 ---------- */
+    .finale-tick {
+      position: fixed; inset: 0; z-index: 4; pointer-events: none; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3);
+    }
+    .tick-num {
+      font-family: "Great Vibes", "Snell Roundhand", Georgia, "Times New Roman", serif;
+      font-weight: 400; font-size: clamp(120px, 30vmin, 330px); line-height: .92;
+      color: var(--greeting-color);
+      text-shadow: 0 2px 6px #000, 0 0 26px var(--accent), 0 0 80px var(--accent-soft);
+    }
+    .tick-num.pop { animation: tick-pop 1s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes tick-pop {
+      0% { transform: scale(1.6); opacity: 0; filter: blur(10px); }
+      18% { transform: scale(1); opacity: 1; filter: blur(0); }
+      72% { opacity: 1; }
+      100% { transform: scale(.82); opacity: 0; filter: blur(2px); }
+    }
+    .tick-sub {
+      font-size: clamp(13px, 1.5vw, 18px); letter-spacing: .56em; padding-left: .56em;
+      color: var(--accent); text-shadow: 0 0 14px var(--accent-soft), 0 1px 2px #000;
+    }
+    .flash {
+      position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at 50% 46%, rgba(255, 248, 228, .98) 0%, rgba(255, 224, 160, .55) 30%, rgba(255, 200, 120, 0) 68%);
+    }
+    .flash.go { animation: flash-out 1.3s cubic-bezier(.16, 1, .3, 1) forwards; }
+    @keyframes flash-out { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* ---------- 底部提示 / 品牌 ---------- */
+    .hint {
+      position: fixed; bottom: max(16px, var(--view-safe-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 3; color: rgba(251, 232, 214, .62); font-size: 11px; letter-spacing: .04em;
+      white-space: nowrap; pointer-events: none; text-shadow: 0 1px 3px #000;
+      transition: opacity .4s ease, background .2s ease, color .2s ease;
+    }
+    @media (min-width: 821px) { .hint { animation: welcome-hint 7s ease forwards; } }
+    body.intro-pending .hint { animation-play-state: paused; visibility: hidden; }
+    @keyframes welcome-hint { 0%, to { opacity: 0; } 12%, 82% { opacity: 1; } }
+    .hint.is-toast {
+      opacity: 1 !important; visibility: visible; white-space: normal; width: max-content;
+      max-width: min(360px, 90vw); padding: var(--s2) var(--s4); border-radius: var(--r2);
+      border: 1px solid rgba(255, 232, 204, .24); background: rgba(14, 10, 20, .86);
+      color: #fff6e8; font-size: 12px; line-height: 1.45; text-align: center; z-index: 6;
+      animation: none;
+    }
+    body.toolbar-hidden .hint { opacity: 0; }
+    .brand-mark {
+      position: fixed; right: 16px; bottom: max(14px, var(--view-safe-bottom)); z-index: 3;
+      font: 11px/1.2 Georgia, serif; color: rgba(248, 219, 166, .44); pointer-events: none;
+      transition: opacity .85s ease;
+    }
+
+    /* ---------- 祝福编辑弹窗 ---------- */
+    .photo-modal {
+      position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(5, 3, 9, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .photo-modal-card {
+      width: min(520px, calc(94 * var(--view-w))); max-height: calc(84 * var(--view-h));
+      display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); border-radius: 18px;
+      border: 1px solid rgba(255, 232, 204, .22); background: rgba(16, 11, 24, .92);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .55); overflow-y: auto;
+    }
+    .photo-modal-header { display: flex; align-items: center; justify-content: space-between; color: var(--accent); font-size: 15px; }
+    .cam-close { background: transparent; border: 0; color: rgba(255, 255, 255, .66); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+    .cam-close:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+    .photo-modal-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+    .photo-modal-actions .tool-btn { border-color: rgba(255, 232, 204, .16); }
+    .blessing-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(246, 232, 218, .8); }
+    .blessing-input, .blessing-textarea {
+      width: 100%; border-radius: 10px; border: 1px solid rgba(255, 232, 204, .22);
+      background: rgba(8, 5, 14, .72); color: #fff6ee; font-family: inherit; font-size: 14px;
+      line-height: 1.6; padding: 9px 11px; outline: none; resize: vertical;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .blessing-input:focus, .blessing-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .blessing-firework-fields { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--s3); }
+    .blessing-firework-fields input { min-width: 0; }
+
+    /* ---------- WebGL 错误兜底 ---------- */
+    .error-overlay {
+      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; gap: var(--s3); padding: 24px;
+      text-align: center; background: #070509;
+    }
+    .error-overlay strong { font-size: 19px; color: #f8d7a3; }
+    .error-overlay p { max-width: 440px; font-size: 14px; line-height: 1.75; color: #c9b9b2; margin: 0; }
+
+    /* 聚焦可见性 */
+    .tool-btn:focus-visible, select:focus-visible, .theme-dot:focus-visible, .toolbar-restore:focus-visible, .sound-toggle:focus-visible, .greeting:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+
+    body.intro-pending .hero,
+    body.intro-pending .toolbar,
+    body.intro-pending .toolbar-restore,
+    body.intro-pending .brand-mark { opacity: 0; transform: translateY(10px); pointer-events: none; }
+
+    .desktop-only { display: block; }
+
+    /* ---------- 移动端适配 ---------- */
+    @media (max-width: 820px) {
+      .hero {
+        left: 0; right: 0; top: calc(var(--view-safe-top) + 21px);
+        align-items: center; text-align: center; gap: var(--s2);
+      }
+      .greeting {
+        margin-left: 0; padding: 2px 8px; max-width: 94vw;
+        font-size: clamp(26px, calc(7.7 * var(--view-w)), 42px);
+      }
+      .countdown { align-items: center; }
+      .countdown-head { justify-content: center; padding-left: .26em; font-size: 11px; letter-spacing: .26em; }
+      .countdown-clock { padding: 6px 13px; gap: 5px; }
+      .cd-unit { min-width: 38px; }
+      .cd-num { font-size: 26px; }
+      .cd-sep { font-size: 18px; padding-bottom: 13px; }
+      .cd-note { display: none; }
+      .toolbar {
+        left: 0; right: 0; top: auto; bottom: calc(var(--view-safe-bottom) + 13px);
+        margin: 0 auto; width: fit-content; max-width: calc(100vw - 20px);
+        flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 4px;
+        padding: var(--s2) var(--s3); border-radius: 18px;
+      }
+      .toolbar .tool-btn { min-height: 30px; height: 30px; font-size: 12px; padding: 0 7px; }
+      .toolbar .icon-btn { min-width: 30px; padding: 0 6px; }
+      .divider, .desktop-only, .quality-wrap, .status { display: none !important; }
+      .divider.mobile-break { display: block !important; flex-basis: 100%; width: 100%; height: 1px; margin: 2px 4px; background: rgba(255, 232, 204, .12); }
+      .toolbar-restore {
+        top: calc(var(--view-safe-top) + 12px); bottom: auto; right: calc(12px + var(--view-safe-right));
+        width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgba(14, 10, 20, .4);
+      }
+      .toolbar-restore-label { display: none; }
+      .toolbar-restore-icon { width: 18px; height: 18px; }
+      .sound-toggle { width: 44px; height: 44px; top: calc(var(--view-safe-top) + 64px); right: calc(12px + var(--view-safe-right)); background: rgba(14, 10, 20, .4); }
+      body.intro-pending .sound-toggle { top: calc(var(--view-safe-top) + 12px); }
+      .brand-mark { display: none; }
+      .hint { bottom: calc(var(--view-safe-bottom) + 122px); font-size: 10px; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+      .poetry-letter {
+        left: 50%; right: auto; top: calc(var(--view-safe-top) + 17 * var(--view-h));
+        transform: translateX(-50%); width: 86vw; max-width: 86vw; text-align: center;
+      }
+      .poetry-to { margin-bottom: 10px; }
+      .poetry-lines { font-size: clamp(19px, 5.2vw, 24px); line-height: 1.78; }
+      .poetry-sender { text-align: center; }
+      .blessing-input, .blessing-textarea { font-size: 16px; }
+      .blessing-firework-fields { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .greeting, .toolbar, .toolbar-restore, .sound-toggle, .hint, .hint.is-toast { transition: none; animation: none !important; }
+      .sound-toggle.active .sound-icon-on { animation: none; }
+    }
+  </style>
+</head>
+<body class="intro-pending">
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="scene" aria-label="3D 星河跨年粒子交互画布" tabindex="0"></canvas>
+
+  <!-- ===== 主视觉：祝福语 + 跨年倒计时 ===== -->
+  <div class="hero">
+    <h1 id="greeting" class="greeting" title="点击编辑祝福语（Enter 确认）" aria-label="新年祝福语，点击可修改">Happy New Year 2027</h1>
+    <section id="countdown" class="countdown" aria-label="跨年倒计时">
+      <div class="countdown-head">
+        <span class="cd-star" aria-hidden="true">✦</span>
+        <span id="countdown-label">距 2027 跨年</span>
+        <span class="cd-star dim" aria-hidden="true">✦</span>
+      </div>
+      <div class="countdown-clock" role="timer" aria-live="off">
+        <div class="cd-unit"><span id="cd-days" class="cd-num">00</span><span class="cd-lbl">天</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span id="cd-hours" class="cd-num">00</span><span class="cd-lbl">时</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span id="cd-mins" class="cd-num">00</span><span class="cd-lbl">分</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span id="cd-secs" class="cd-num">00</span><span class="cd-lbl">秒</span></div>
+      </div>
+      <div id="cd-note" class="cd-note">星河为证 · 零点相见</div>
+    </section>
+  </div>
+
+  <!-- ===== 顶部控制栏 ===== -->
+  <div class="toolbar" role="toolbar" aria-label="星河跨年控制栏">
+    <button id="btn-rotate" class="tool-btn icon-btn" type="button" title="暂停/继续旋转 (Space)" aria-label="暂停自动旋转">❚❚</button>
+    <button id="btn-replay" class="tool-btn icon-btn" type="button" title="重播开场动画 (I)" aria-label="重播开场动画">✦</button>
+    <button id="btn-mode" class="tool-btn" type="button" title="切换「2027」与星云散开 (X)" aria-label="切换聚合形态"><span id="mode-label">星云散开</span></button>
+    <button id="btn-fireworks" class="tool-btn" type="button" title="放一场烟花秀">烟花秀</button>
+    <button id="btn-preview" class="tool-btn" type="button" title="预演零点最后 10 秒倒数与跨年烟花">预演跨年</button>
+    <div class="divider mobile-break" aria-hidden="true"></div>
+    <div id="theme-group" class="theme-group" role="group" aria-label="主题配色切换"></div>
+    <div class="divider desktop-only" aria-hidden="true"></div>
+    <label class="quality-wrap" for="select-quality">
+      <span class="quality-title">画质</span>
+      <select id="select-quality" aria-label="渲染画质">
+        <option value="low">流畅</option>
+        <option value="medium" selected>标准</option>
+        <option value="high">精细</option>
+      </select>
+    </label>
+    <button id="btn-blessing" class="tool-btn" type="button" title="编辑祝福信件与烟花文字">祝福</button>
+    <button id="btn-reset" class="tool-btn" type="button" title="重置视角 (R)">重置</button>
+    <button id="btn-full" class="tool-btn" type="button" title="切换全屏 (F)">全屏</button>
+    <button id="btn-toolbar-hide" class="tool-btn" type="button" title="隐藏控制栏 (H)">收起</button>
+    <div id="status" class="status">正在点亮星河…</div>
+  </div>
+  <button id="btn-toolbar-show" class="toolbar-restore hidden" type="button" title="展开设置 (H)" aria-label="展开设置">
+    <svg class="toolbar-restore-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="toolbar-restore-label">设置</span>
+  </button>
+  <button id="btn-sound" class="sound-toggle pending" type="button" title="音乐已就绪，点击开始播放 (M)" aria-label="音乐已就绪，点击开始播放" aria-pressed="false">
+    <svg class="sound-icon sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>
+    </svg>
+    <svg class="sound-icon sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/>
+    </svg>
+  </button>
+
+  <!-- ===== 开场 / 新岁信件 ===== -->
+  <div id="intro-poetry" class="intro-poetry hidden" aria-hidden="true">
+    <div id="poetry-letter" class="poetry-letter" title="点击编辑祝福文字">
+      <div id="poetry-to" class="poetry-to"></div>
+      <div id="poetry-lines" class="poetry-lines"></div>
+    </div>
+  </div>
+
+  <!-- ===== 零点大字倒数 ===== -->
+  <div id="finale-tick" class="finale-tick hidden" aria-hidden="true">
+    <div id="tick-num" class="tick-num">10</div>
+    <div class="tick-sub">即将到来</div>
+  </div>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+
+  <!-- ===== 祝福编辑弹窗 ===== -->
+  <div id="blessing-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="blessing-title">编辑跨年祝福</strong>
+        <button id="btn-blessing-close" class="cam-close" type="button" aria-label="关闭祝福编辑">×</button>
+      </div>
+      <label class="blessing-field">
+        <span>称呼 / 抬头</span>
+        <input id="input-letter-to" class="blessing-input" type="text" maxlength="40" placeholder="例如：TO: 亲爱的你" />
+      </label>
+      <label class="blessing-field">
+        <span>祝福正文（每行一句）</span>
+        <textarea id="input-letter-body" class="blessing-textarea" rows="6" placeholder="每行输入一句祝福语…"></textarea>
+      </label>
+      <div class="blessing-firework-fields">
+        <label class="blessing-field">
+          <span>落款（选填）</span>
+          <input id="input-letter-sender" class="blessing-input" type="text" maxlength="24" placeholder="例如：—— 2026 · 跨年夜" />
+        </label>
+        <label class="blessing-field">
+          <span>烟花文字</span>
+          <input id="input-firework-text" class="blessing-input" type="text" maxlength="12" placeholder="2027" />
+        </label>
+      </div>
+      <div class="photo-modal-actions">
+        <button id="btn-blessing-save" class="tool-btn active" type="button">保存并预览</button>
+        <button id="btn-blessing-reset" class="tool-btn" type="button">恢复默认</button>
+        <button id="btn-blessing-cancel" class="tool-btn" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击撒星光 · Space 暂停 · X 星云</div>
+  <div class="brand-mark" aria-hidden="true">✧ Galaxy New Year 2027 ✧</div>
+
+  <div id="webgl-error" class="error-overlay hidden">
+    <strong>无法启动 3D 星河场景</strong>
+    <p>请使用支持 WebGL2 的最新版 Chrome、Edge、Safari 或 Firefox，并开启硬件加速后重试。</p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1 · 基础工具
+       ============================================================ */
+    var TAU = Math.PI * 2;
+    var FOV = 42 * Math.PI / 180;
+    var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var smoothstep = function (a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    var rand = function (a, b) { return a + Math.random() * (b - a); };
+    var randn = function () {
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+    };
+    var damp = function (lambda, dt) { return 1 - Math.exp(-lambda * dt); };
+    var $ = function (id) { return document.getElementById(id); };
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var reducedMotion = false;
+    try { reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+    /* ============================================================
+       2 · 主题配色（HDR 线性叠加色）与画质档位
+       ============================================================ */
+    var THEMES = {
+      goldNoir: {
+        id: 'goldNoir', name: '鎏金星河',
+        swatch: 'linear-gradient(135deg,#f8d47b 0%,#6a4bd0 100%)',
+        accent: '#f8d47b', accentSoft: 'rgba(248,212,123,.24)',
+        greeting: '#fdf2d6', greetingShadow: '0 1px 2px #000, 0 0 6px #f6d37b, 0 0 18px #d78a35',
+        skyA: 'rgba(92,72,150,.30)', skyB: 'rgba(150,96,44,.20)',
+        sculpt: [[2.7, 2.0, 0.82], [3.2, 2.95, 2.3], [3.6, 1.55, 1.0], [3.4, 3.3, 3.6]],
+        ring: [[3.0, 2.3, 1.0], [1.5, 1.9, 3.6]],
+        starCool: [1.9, 2.3, 3.2], starWarm: [3.2, 2.6, 1.6],
+        dust: [3.4, 2.6, 1.2],
+        fw: [[3.9, 2.9, 1.1], [3.7, 1.5, 1.5], [1.6, 3.3, 4.1], [3.4, 2.8, 3.9], [2.2, 3.4, 2.2]],
+        textFw: [3.8, 3.0, 1.3]
+      },
+      roseNebula: {
+        id: 'roseNebula', name: '玫瑰星云',
+        swatch: 'linear-gradient(135deg,#ffd1e0 0%,#ff5f9e 100%)',
+        accent: '#ff9fc4', accentSoft: 'rgba(255,159,196,.24)',
+        greeting: '#fff0f6', greetingShadow: '0 1px 2px #000, 0 0 6px #ff9fc4, 0 0 18px #d43d7e',
+        skyA: 'rgba(150,60,120,.32)', skyB: 'rgba(70,40,140,.24)',
+        sculpt: [[3.3, 1.35, 1.9], [3.4, 2.5, 2.6], [3.7, 0.95, 1.15], [3.5, 3.1, 3.4]],
+        ring: [[3.5, 1.6, 2.2], [1.8, 1.6, 3.8]],
+        starCool: [2.2, 2.0, 3.6], starWarm: [3.4, 2.2, 2.4],
+        dust: [3.6, 2.1, 2.5],
+        fw: [[4.0, 2.0, 2.6], [3.8, 1.2, 1.4], [3.5, 3.0, 3.4], [2.4, 2.2, 4.2], [3.9, 2.8, 1.4]],
+        textFw: [3.9, 2.6, 2.9]
+      },
+      auroraIce: {
+        id: 'auroraIce', name: '极光冰蓝',
+        swatch: 'linear-gradient(135deg,#9fe7ff 0%,#2f7bff 100%)',
+        accent: '#9fe7ff', accentSoft: 'rgba(159,231,255,.24)',
+        greeting: '#e9fbff', greetingShadow: '0 1px 2px #000, 0 0 6px #9fe7ff, 0 0 18px #3a8dff',
+        skyA: 'rgba(30,110,150,.32)', skyB: 'rgba(40,160,120,.20)',
+        sculpt: [[0.9, 2.6, 3.7], [2.6, 3.3, 3.6], [1.1, 3.3, 2.0], [3.3, 3.5, 3.8]],
+        ring: [[1.2, 3.0, 3.6], [1.1, 2.8, 2.0]],
+        starCool: [2.0, 2.8, 3.6], starWarm: [2.9, 2.8, 1.9],
+        dust: [1.9, 3.1, 3.4],
+        fw: [[1.6, 3.4, 4.2], [1.4, 3.8, 3.1], [3.6, 3.9, 4.3], [2.2, 2.4, 4.1], [1.9, 3.5, 2.2]],
+        textFw: [2.4, 3.7, 4.2]
+      },
+      violetNebula: {
+        id: 'violetNebula', name: '紫曜星河',
+        swatch: 'linear-gradient(135deg,#e0c0ff 0%,#ff6ec9 100%)',
+        accent: '#dbb6ff', accentSoft: 'rgba(219,182,255,.24)',
+        greeting: '#f3e9ff', greetingShadow: '0 1px 2px #000, 0 0 6px #d6a4ff, 0 0 18px #8f4dff',
+        skyA: 'rgba(96,56,170,.34)', skyB: 'rgba(170,70,150,.18)',
+        sculpt: [[2.3, 1.5, 3.6], [3.3, 2.9, 3.7], [3.4, 1.3, 3.1], [1.7, 2.2, 3.9]],
+        ring: [[2.8, 1.9, 3.7], [1.6, 1.5, 4.0]],
+        starCool: [2.2, 2.1, 3.8], starWarm: [3.0, 2.4, 2.8],
+        dust: [2.8, 2.2, 3.6],
+        fw: [[3.2, 2.1, 4.3], [3.9, 1.8, 3.3], [4.2, 3.9, 4.6], [2.6, 2.0, 4.2], [3.8, 2.6, 1.4]],
+        textFw: [3.5, 2.7, 4.3]
+      }
+    };
+    var THEME_ORDER = ['goldNoir', 'roseNebula', 'auroraIce', 'violetNebula'];
+    var theme = THEMES.goldNoir;
+
+    var QUALITY = {
+      low:    { label: '流畅', sculpture: 22000, ring: 6000,  stars: 2000, dust: 320,  fwMax: 14000, maxDpr: 1.0, size: 2.7,  bright: 0.95 },
+      medium: { label: '标准', sculpture: 48000, ring: 13000, stars: 4000, dust: 680,  fwMax: 28000, maxDpr: 1.5, size: 2.3,  bright: 0.58 },
+      high:   { label: '精细', sculpture: 82000, ring: 21000, stars: 6200, dust: 1000, fwMax: 38000, maxDpr: 2.0, size: 2.05, bright: 0.40 }
+    };
+
+    var WHITE = [3.3, 3.2, 3.5];
+    var GOLD = [3.8, 2.85, 1.15];
+    var TRAIL = [3.2, 2.1, 0.9];
+    var HINT_TEXT = '拖拽旋转 · 滚轮缩放 · 点击撒星光 · Space 暂停 · X 星云';
+
+    /* ============================================================
+       3 · WebGL2 着色器
+       ============================================================ */
+    var POINT_FS = [
+      'precision highp float;',
+      'in vec3 vColor;',
+      'in float vAlpha;',
+      'out vec4 outColor;',
+      'void main() {',
+      '  vec2 c = gl_PointCoord - 0.5;',
+      '  float d2 = dot(c, c) * 4.0;',
+      '  if (d2 > 1.0) discard;',
+      '  float core = exp(-d2 * 8.5);',
+      '  float halo = exp(-d2 * 2.6) * 0.42;',
+      '  vec3 col = vColor * (core * 1.35 + halo) * vAlpha;',
+      '  float a = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0);',
+      '  outColor = vec4(col, a);',
+      '}'
+    ].join('\n');
+
+    var SCULPT_VS = [
+      'precision highp float;',
+      'layout(location=0) in vec3 aTarget;',
+      'layout(location=1) in vec3 aScatter;',
+      'layout(location=2) in vec4 aInfo;',
+      'layout(location=3) in vec3 aColor;',
+      'uniform mat4 uProj;',
+      'uniform mat4 uView;',
+      'uniform float uTime;',
+      'uniform float uMorph;',
+      'uniform float uIntro;',
+      'uniform float uPulse;',
+      'uniform float uBurst;',
+      'uniform float uSize;',
+      'uniform float uBright;',
+      'uniform float uPointScale;',
+      'out vec3 vColor;',
+      'out float vAlpha;',
+      'void main() {',
+      '  float phase = aInfo.y;',
+      '  /* 星云态：绕 Y 轴差速旋转的旋臂星系 */',
+      '  vec3 s = aScatter;',
+      '  float r = length(s.xz);',
+      '  float ang = atan(s.z, s.x) + uTime * (0.05 + 0.11 / (0.8 + r * 0.32));',
+      '  s = vec3(cos(ang) * r, s.y + sin(uTime * 0.6 + phase) * 0.08, sin(ang) * r);',
+      '  /* 形态插值（带一条上扬弧线） */',
+      '  float mm = uMorph * uMorph * (3.0 - 2.0 * uMorph);',
+      '  vec3 pos = mix(aTarget, s, mm);',
+      '  pos.y += sin(mm * 3.14159265) * (aInfo.z - 0.5) * 1.9;',
+      '  /* 呼吸微动 */',
+      '  pos += vec3(sin(uTime * 0.9 + phase), cos(uTime * 0.8 + phase * 1.7), sin(uTime * 0.7 + phase * 1.3)) * 0.02;',
+      '  /* 倒数脉冲：整体向外扩张 */',
+      '  vec3 dir = normalize(pos + vec3(0.0001));',
+      '  pos += dir * uPulse * (0.25 + 0.55 * aInfo.z);',
+      '  /* 零点爆散再聚合 */',
+      '  if (uBurst > 0.0) {',
+      '    pos += dir * uBurst * (1.1 + 3.4 * aInfo.w) + vec3(sin(phase * 3.7), cos(phase * 5.1), sin(phase * 7.3)) * uBurst * 1.3;',
+      '  }',
+      '  /* 开场：从远处星云旋入聚合成「2027」 */',
+      '  float delay = aInfo.x * 1.5;',
+      '  float t = clamp((uIntro - delay) / 2.6, 0.0, 1.0);',
+      '  float e = 1.0 - pow(1.0 - t, 4.0);',
+      '  vec3 start = s * 2.3 + vec3(0.0, 0.0, -7.0);',
+      '  pos = mix(start, pos, e);',
+      '  float appear = smoothstep(0.0, 0.18, t);',
+      '  vec4 mv = uView * vec4(pos, 1.0);',
+      '  gl_Position = uProj * mv;',
+      '  gl_PointSize = max(1.0, uSize * (0.55 + aInfo.z) * uPointScale * (15.0 / max(2.0, -mv.z)));',
+      '  float tw = 0.74 + 0.26 * sin(uTime * (1.1 + aInfo.z * 2.4) + phase * 6.2831);',
+      '  vAlpha = appear * tw * uBright;',
+      '  vec3 warm = aColor * (1.0 + uPulse * 1.1 + uBurst * 1.8);',
+      '  vColor = mix(vec3(2.4, 2.2, 2.0), warm, 0.35 + 0.65 * e);',
+      '}'
+    ].join('\n');
+
+    var RING_VS = [
+      'precision highp float;',
+      'layout(location=0) in vec4 aDisc;',
+      'layout(location=1) in vec4 aInfo;',
+      'layout(location=2) in vec3 aColor;',
+      'uniform mat4 uProj;',
+      'uniform mat4 uView;',
+      'uniform float uTime;',
+      'uniform float uMorph;',
+      'uniform float uIntro;',
+      'uniform float uPulse;',
+      'uniform float uBurst;',
+      'uniform float uSize;',
+      'uniform float uBright;',
+      'uniform float uPointScale;',
+      'uniform float uTilt;',
+      'uniform float uRingY;',
+      'uniform float uRingScale;',
+      'out vec3 vColor;',
+      'out float vAlpha;',
+      'void main() {',
+      '  float r = aDisc.x * uRingScale * (1.0 + uMorph * 0.62 + uPulse * 0.06);',
+      '  float ang = aDisc.y + uTime * (0.10 + 0.42 / (0.8 + r * 0.42)) * (1.0 + uMorph * 0.8);',
+      '  ang += uIntro * (1.0 - clamp(uIntro / 3.6, 0.0, 1.0)) * 0.8;',
+      '  float h = aDisc.z * (1.0 + uMorph * 2.6) + sin(ang * 2.0 + uTime * 0.5 + aInfo.x * 6.2831) * 0.05;',
+      '  vec3 p = vec3(cos(ang) * r, h, sin(ang) * r);',
+      '  float ca = cos(uTilt), sa = sin(uTilt);',
+      '  p = vec3(p.x, p.y * ca - p.z * sa, p.y * sa + p.z * ca);',
+      '  p.y += uRingY;',
+      '  float t = clamp(uIntro / 3.4, 0.0, 1.0);',
+      '  float e = 1.0 - pow(1.0 - t, 3.0);',
+      '  p.xz *= mix(2.1, 1.0, e);',
+      '  vec3 dir = normalize(p + vec3(0.0001));',
+      '  p += dir * uBurst * (1.2 + 3.0 * aInfo.z);',
+      '  vec4 mv = uView * vec4(p, 1.0);',
+      '  gl_Position = uProj * mv;',
+      '  gl_PointSize = max(1.0, uSize * (0.5 + aDisc.w) * uPointScale * (15.0 / max(2.0, -mv.z)));',
+      '  float tw = 0.7 + 0.3 * sin(uTime * (1.0 + aInfo.x * 2.0) + aInfo.x * 6.2831);',
+      '  vAlpha = smoothstep(0.0, 0.35, t) * tw * uBright;',
+      '  vColor = aColor * (1.0 + uPulse * 0.9 + uBurst * 1.5 + uMorph * 0.35);',
+      '}'
+    ].join('\n');
+
+    var STAR_VS = [
+      'precision highp float;',
+      'layout(location=0) in vec3 aPos;',
+      'layout(location=1) in vec3 aColor;',
+      'layout(location=2) in vec3 aInfo;',
+      'uniform mat4 uProj;',
+      'uniform mat4 uView;',
+      'uniform float uTime;',
+      'uniform float uPointScale;',
+      'uniform float uGlobal;',
+      'uniform float uBright;',
+      'out vec3 vColor;',
+      'out float vAlpha;',
+      'void main() {',
+      '  vec3 p = aPos;',
+      '  float a = uTime * 0.006;',
+      '  float c = cos(a), s = sin(a);',
+      '  p.xz = mat2(c, -s, s, c) * p.xz;',
+      '  vec4 mv = uView * vec4(p, 1.0);',
+      '  gl_Position = uProj * mv;',
+      '  gl_PointSize = max(1.0, (0.8 + aInfo.x * 1.8) * uPointScale);',
+      '  float tw = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * aInfo.z + aInfo.y * 6.2831), 2.0);',
+      '  vAlpha = tw * uGlobal * uBright;',
+      '  vColor = aColor;',
+      '}'
+    ].join('\n');
+
+    var DUST_VS = [
+      'precision highp float;',
+      'layout(location=0) in vec3 aBase;',
+      'layout(location=1) in vec3 aColor;',
+      'layout(location=2) in vec3 aInfo;',
+      'uniform mat4 uProj;',
+      'uniform mat4 uView;',
+      'uniform float uTime;',
+      'uniform float uPointScale;',
+      'uniform float uGlobal;',
+      'uniform float uBright;',
+      'uniform float uMorph;',
+      'out vec3 vColor;',
+      'out float vAlpha;',
+      'void main() {',
+      '  float sp = 0.10 + aInfo.z * 0.22;',
+      '  vec3 p = aBase;',
+      '  p.y = mod(aBase.y + uTime * sp + 5.5, 11.0) - 5.5;',
+      '  p.x += sin(uTime * 0.32 + aInfo.y * 6.2831) * 0.55;',
+      '  p.z += cos(uTime * 0.27 + aInfo.y * 4.0) * 0.45;',
+      '  vec4 mv = uView * vec4(p, 1.0);',
+      '  gl_Position = uProj * mv;',
+      '  gl_PointSize = max(1.0, (0.7 + aInfo.x * 1.5) * uPointScale * (15.0 / max(3.0, -mv.z)));',
+      '  float tw = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uTime * (0.8 + aInfo.x * 1.6) + aInfo.y * 6.2831), 2.0);',
+      '  vAlpha = tw * uGlobal * uBright;',
+      '  vColor = aColor * (1.0 + uMorph * 0.4);',
+      '}'
+    ].join('\n');
+
+    var FW_VS = [
+      'precision highp float;',
+      'layout(location=0) in vec3 aPos;',
+      'layout(location=1) in vec3 aColor;',
+      'layout(location=2) in float aSize;',
+      'uniform mat4 uProj;',
+      'uniform mat4 uView;',
+      'uniform float uPointScale;',
+      'out vec3 vColor;',
+      'out float vAlpha;',
+      'void main() {',
+      '  vec4 mv = uView * vec4(aPos, 1.0);',
+      '  gl_Position = uProj * mv;',
+      '  gl_PointSize = max(1.5, aSize * uPointScale * (28.0 / max(1.5, -mv.z)));',
+      '  vColor = aColor;',
+      '  vAlpha = 1.0;',
+      '}'
+    ].join('\n');
+
+    /* ============================================================
+       4 · WebGL 基础设施
+       ============================================================ */
+    var canvas = $('scene');
+    var gl = null;
+    var progs = {};
+    var meshes = {};
+    var FW = null;
+    var VW = 0, VH = 0, DPR = 1;
+
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        var log = gl.getShaderInfoLog(sh);
+        gl.deleteShader(sh);
+        throw new Error('Shader compile error: ' + log);
+      }
+      return sh;
+    }
+    function makeProgram(vsSrc, fsSrc) {
+      var vs = compile(gl.VERTEX_SHADER, '#version 300 es\n' + vsSrc);
+      var fs = compile(gl.FRAGMENT_SHADER, '#version 300 es\n' + fsSrc);
+      var prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        throw new Error('Program link error: ' + gl.getProgramInfoLog(prog));
+      }
+      var u = {};
+      var n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+      for (var i = 0; i < n; i++) {
+        var info = gl.getActiveUniform(prog, i);
+        if (info) u[info.name] = gl.getUniformLocation(prog, info.name);
+      }
+      return { prog: prog, u: u };
+    }
+    function uf(u, name, v) { if (u[name]) gl.uniform1f(u[name], v); }
+    function um4(u, name, m) { if (u[name]) gl.uniformMatrix4fv(u[name], false, m); }
+
+    function makeBuf(data) {
+      var b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      return b;
+    }
+    function makeVAO(list) {
+      var vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      for (var i = 0; i < list.length; i++) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, list[i][0]);
+        gl.enableVertexAttribArray(list[i][1]);
+        gl.vertexAttribPointer(list[i][1], list[i][2], gl.FLOAT, false, 0, 0);
+      }
+      gl.bindVertexArray(null);
+      return vao;
+    }
+    function uploadColor(m) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.bufs.aColor);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.color);
+    }
+
+    /* ---------- 矩阵 ---------- */
+    function mat4Perspective(out, fovy, aspect, near, far) {
+      var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+      out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+      out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+      out[12] = 0; out[13] = 0; out[14] = 2 * far * near * nf; out[15] = 0;
+    }
+    function mat4LookAt(out, eye, center, up) {
+      var zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      var l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+      var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+      l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+      var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+      out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+      out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+      out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+      out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+      out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+      out[15] = 1;
+    }
+
+    /* ---------- 相机 ---------- */
+    var cam = {
+      yaw: 0, pitch: 0.12, zoom: 1,
+      dYaw: 0, dPitch: 0.12, dZoom: 1,
+      fitDist: 13.6, aspect: 1.78,
+      target: [0, 0.15, 0],
+      eye: [0, 0, 13.6],
+      view: new Float32Array(16),
+      proj: new Float32Array(16),
+      fwd: [0, 0, -1], right: [1, 0, 0], up: [0, 1, 0]
+    };
+    var dragging = false;
+
+    function resize() {
+      var q = QUALITY[state.quality];
+      DPR = Math.min(window.devicePixelRatio || 1, q.maxDpr);
+      VW = Math.max(1, window.innerWidth);
+      VH = Math.max(1, window.innerHeight);
+      var w = Math.max(1, Math.round(VW * DPR));
+      var h = Math.max(1, Math.round(VH * DPR));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      cam.aspect = VW / VH;
+      var tanV = Math.tan(FOV / 2);
+      cam.fitDist = Math.max(13.6, 6.6 / (tanV * cam.aspect), 4.4 / tanV);
+      if (gl) gl.viewport(0, 0, w, h);
+    }
+
+    function updateCamera(dt, t) {
+      cam.yaw += (cam.dYaw - cam.yaw) * damp(12, dt);
+      cam.pitch += (cam.dPitch - cam.pitch) * damp(12, dt);
+      cam.zoom += (cam.dZoom - cam.zoom) * damp(7, dt);
+      var sway = (state.autoRotate && !dragging && !reducedMotion) ? Math.sin(t * 0.24) * 0.34 : 0;
+      var yaw = cam.yaw + sway;
+      var dist = cam.fitDist * cam.zoom;
+      var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      var tx = cam.target[0], ty = cam.target[1], tz = cam.target[2];
+      var ex = tx + Math.sin(yaw) * cp * dist;
+      var ey = ty + sp * dist;
+      var ez = tz + Math.cos(yaw) * cp * dist;
+      cam.eye[0] = ex; cam.eye[1] = ey; cam.eye[2] = ez;
+      mat4LookAt(cam.view, cam.eye, cam.target, [0, 1, 0]);
+      mat4Perspective(cam.proj, FOV, cam.aspect, 0.5, 180);
+      var fx = tx - ex, fy = ty - ey, fz = tz - ez;
+      var fl = Math.hypot(fx, fy, fz) || 1;
+      var fwd = [fx / fl, fy / fl, fz / fl];
+      var rl = Math.hypot(-fz, 0, fx) || 1;
+      var rgt = [-fz / rl, 0, fx / rl];
+      cam.right = rgt;
+      cam.fwd = fwd;
+      cam.up = [rgt[1] * fwd[2] - rgt[2] * fwd[1], rgt[2] * fwd[0] - rgt[0] * fwd[2], rgt[0] * fwd[1] - rgt[1] * fwd[0]];
+    }
+
+    function unprojectToZ0(cx, cy) {
+      var a = cam.aspect, tanV = Math.tan(FOV / 2);
+      var nx = (cx / VW) * 2 - 1, ny = 1 - (cy / VH) * 2;
+      var f = cam.fwd, r = cam.right, u = cam.up;
+      var dx = f[0] + r[0] * nx * tanV * a + u[0] * ny * tanV;
+      var dy = f[1] + r[1] * nx * tanV * a + u[1] * ny * tanV;
+      var dz = f[2] + r[2] * nx * tanV * a + u[2] * ny * tanV;
+      if (Math.abs(dz) < 1e-5) return null;
+      var tt = (0 - cam.eye[2]) / dz;
+      if (tt <= 0) return null;
+      var x = cam.eye[0] + dx * tt, y = cam.eye[1] + dy * tt;
+      if (Math.hypot(x, y - 0.2) > 9.5) return null;
+      return [x, y, 0];
+    }
+
+    /* ============================================================
+       5 · 粒子构建：文字采样 / 「2027」/ 星环 / 繁星 / 浮尘
+       ============================================================ */
+    function sampleTextMask(text) {
+      var cW = 1400, cH = 560;
+      var cv = document.createElement('canvas');
+      cv.width = cW; cv.height = cH;
+      var ctx = cv.getContext('2d', { willReadFrequently: true });
+      var fontOf = function (s) { return '900 ' + s + 'px "Arial Black", "Helvetica Neue", Impact, "Microsoft YaHei", "PingFang SC", sans-serif'; };
+      var fs = 430;
+      ctx.font = fontOf(fs);
+      var tw = ctx.measureText(text).width;
+      if (tw > 1230) fs = Math.floor(fs * 1230 / tw);
+      ctx.font = fontOf(fs);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(text, cW / 2, cH / 2 + fs * 0.02);
+      var img = ctx.getImageData(0, 0, cW, cH).data;
+      var pts = [];
+      for (var y = 0; y < cH; y += 2) {
+        for (var x = 0; x < cW; x += 2) {
+          if (img[(y * cW + x) * 4 + 3] > 128) pts.push(x, y);
+        }
+      }
+      return { pts: pts, w: cW, h: cH };
+    }
+
+    function buildSculpture(q) {
+      var N = q.sculpture;
+      var mask = sampleTextMask('2027');
+      var nCand = Math.max(1, (mask.pts.length / 2) | 0);
+      var target = new Float32Array(N * 3);
+      var scatter = new Float32Array(N * 3);
+      var info = new Float32Array(N * 4);
+      var color = new Float32Array(N * 3);
+      var worldW = 9.1;
+      var sc = worldW / mask.w;
+      for (var i = 0; i < N; i++) {
+        var k = (Math.random() * nCand) | 0;
+        var px = mask.pts[k * 2] + rand(-1.3, 1.3);
+        var py = mask.pts[k * 2 + 1] + rand(-1.3, 1.3);
+        var x = (px - mask.w / 2) * sc - 0.34;
+        var y = -(py - mask.h / 2) * sc + 0.42;
+        var z = randn() * 0.24;
+        target[i * 3] = x; target[i * 3 + 1] = y; target[i * 3 + 2] = z;
+        /* 星云散点的位置：三条旋臂 + 亮核 */
+        var r, ang;
+        if (i % 9 === 0) {
+          r = Math.pow(Math.random(), 0.9) * 1.7;
+          ang = Math.random() * TAU;
+        } else {
+          var arm = i % 3;
+          r = 1.2 + Math.pow(Math.random(), 0.62) * 9.4;
+          ang = arm * (TAU / 3) + r * 0.62 + randn() * 0.42;
+        }
+        scatter[i * 3] = Math.cos(ang) * r;
+        scatter[i * 3 + 1] = randn() * (0.16 + r * 0.06);
+        scatter[i * 3 + 2] = Math.sin(ang) * r;
+        var delay = clamp(Math.sqrt(x * x + y * y) / 6.2 * 0.75 + Math.random() * 0.42, 0, 1);
+        info[i * 4] = delay;
+        info[i * 4 + 1] = Math.random();
+        info[i * 4 + 2] = Math.random();
+        info[i * 4 + 3] = Math.random();
+      }
+      return { N: N, target: target, scatter: scatter, info: info, color: color };
+    }
+
+    function fillSculptureColor(m, th) {
+      var P = th.sculpt;
+      for (var i = 0; i < m.N; i++) {
+        var x = m.target[i * 3];
+        var t = clamp((x + 4.85) / 9.1, 0, 1);
+        var rnd = m.info[i * 4 + 3];
+        var r = lerp(P[0][0], P[1][0], t), g = lerp(P[0][1], P[1][1], t), b = lerp(P[0][2], P[1][2], t);
+        if (rnd > 0.86) {
+          var c = P[2]; r = lerp(r, c[0], 0.8); g = lerp(g, c[1], 0.8); b = lerp(b, c[2], 0.8);
+        } else if (rnd < 0.14) {
+          var c2 = P[3]; r = lerp(r, c2[0], 0.8); g = lerp(g, c2[1], 0.8); b = lerp(b, c2[2], 0.8);
+        }
+        var gain = 0.72 + rnd * 0.5;
+        m.color[i * 3] = r * gain;
+        m.color[i * 3 + 1] = g * gain;
+        m.color[i * 3 + 2] = b * gain;
+      }
+    }
+
+    function buildRing(q) {
+      var N = q.ring;
+      var disc = new Float32Array(N * 4);
+      var info = new Float32Array(N * 4);
+      var color = new Float32Array(N * 3);
+      for (var i = 0; i < N; i++) {
+        var arm = i % 4;
+        var r = 3.3 + Math.pow(Math.random(), 0.8) * 5.7;
+        var ang = Math.random() < 0.16
+          ? Math.random() * TAU
+          : arm * (TAU / 4) + r * 0.56 + randn() * 0.2;
+        var rr = clamp((r - 3.3) / 5.7, 0, 1);
+        var h = randn() * (0.04 + 0.3 * rr);
+        disc[i * 4] = r; disc[i * 4 + 1] = ang; disc[i * 4 + 2] = h; disc[i * 4 + 3] = Math.random();
+        info[i * 4] = Math.random(); info[i * 4 + 1] = rr; info[i * 4 + 2] = Math.random(); info[i * 4 + 3] = 0;
+      }
+      return { N: N, disc: disc, info: info, color: color };
+    }
+    function fillRingColor(m, th) {
+      var c0 = th.ring[0], c1 = th.ring[1];
+      for (var i = 0; i < m.N; i++) {
+        var rr = m.info[i * 4 + 1];
+        var k = 0.55 + m.info[i * 4 + 2] * 0.6;
+        m.color[i * 3] = lerp(c0[0], c1[0], rr) * k;
+        m.color[i * 3 + 1] = lerp(c0[1], c1[1], rr) * k;
+        m.color[i * 3 + 2] = lerp(c0[2], c1[2], rr) * k;
+      }
+    }
+
+    function buildStars(q) {
+      var N = q.stars;
+      var pos = new Float32Array(N * 3), color = new Float32Array(N * 3), info = new Float32Array(N * 3);
+      for (var i = 0; i < N; i++) {
+        var u = Math.random() * 2 - 1, phi = Math.random() * TAU, s = Math.sqrt(1 - u * u);
+        var rad = 26 + Math.random() * 46;
+        pos[i * 3] = s * Math.cos(phi) * rad;
+        pos[i * 3 + 1] = u * rad;
+        pos[i * 3 + 2] = s * Math.sin(phi) * rad;
+        info[i * 3] = Math.random();
+        info[i * 3 + 1] = Math.random();
+        info[i * 3 + 2] = 0.4 + Math.random() * 2.2;
+      }
+      return { N: N, pos: pos, color: color, info: info };
+    }
+    function fillStarColor(m, th) {
+      for (var i = 0; i < m.N; i++) {
+        var c = m.info[i * 3 + 1] < 0.6 ? th.starCool : th.starWarm;
+        var k = 0.45 + m.info[i * 3] * 0.85;
+        m.color[i * 3] = c[0] * k; m.color[i * 3 + 1] = c[1] * k; m.color[i * 3 + 2] = c[2] * k;
+      }
+    }
+
+    function buildDust(q) {
+      var N = q.dust;
+      var base = new Float32Array(N * 3), info = new Float32Array(N * 3), color = new Float32Array(N * 3);
+      for (var i = 0; i < N; i++) {
+        base[i * 3] = rand(-9.5, 9.5);
+        base[i * 3 + 1] = rand(-5.5, 5.5);
+        base[i * 3 + 2] = rand(-6, 3.5);
+        info[i * 3] = Math.random();
+        info[i * 3 + 1] = Math.random();
+        info[i * 3 + 2] = Math.random();
+      }
+      return { N: N, base: base, info: info, color: color };
+    }
+    function fillDustColor(m, th) {
+      var c = th.dust;
+      for (var i = 0; i < m.N; i++) {
+        var k = 0.35 + m.info[i * 3] * 0.75;
+        m.color[i * 3] = c[0] * k; m.color[i * 3 + 1] = c[1] * k; m.color[i * 3 + 2] = c[2] * k;
+      }
+    }
+
+    /* ============================================================
+       6 · 烟花系统（CPU 模拟 + GPU 点精灵）
+       ============================================================ */
+    var rockets = [];
+
+    function buildFireworks(q) {
+      if (FW) {
+        if (FW.vao) gl.deleteVertexArray(FW.vao);
+        if (FW.buf) gl.deleteBuffer(FW.buf);
+      }
+      var M = q.fwMax;
+      FW = {
+        M: M, cursor: 0, count: 0,
+        x: new Float32Array(M), y: new Float32Array(M), z: new Float32Array(M),
+        vx: new Float32Array(M), vy: new Float32Array(M), vz: new Float32Array(M),
+        life: new Float32Array(M), max: new Float32Array(M), size: new Float32Array(M),
+        r: new Float32Array(M), g: new Float32Array(M), b: new Float32Array(M),
+        drag: new Float32Array(M), grav: new Float32Array(M), tw: new Float32Array(M), twp: new Float32Array(M),
+        out: new Float32Array(M * 7),
+        buf: gl.createBuffer(),
+        vao: null
+      };
+      gl.bindBuffer(gl.ARRAY_BUFFER, FW.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, FW.out.byteLength, gl.DYNAMIC_DRAW);
+      FW.vao = gl.createVertexArray();
+      gl.bindVertexArray(FW.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, FW.buf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+      gl.bindVertexArray(null);
+      rockets.length = 0;
+    }
+
+    function spawnParticle(x, y, z, vx, vy, vz, life, size, r, g, b, drag, grav, tw) {
+      if (!FW) return;
+      var i = FW.cursor;
+      FW.cursor = (FW.cursor + 1) % FW.M;
+      FW.x[i] = x; FW.y[i] = y; FW.z[i] = z;
+      FW.vx[i] = vx; FW.vy[i] = vy; FW.vz[i] = vz;
+      FW.life[i] = life; FW.max[i] = life; FW.size[i] = size;
+      FW.r[i] = r; FW.g[i] = g; FW.b[i] = b;
+      FW.drag[i] = drag; FW.grav[i] = grav; FW.tw[i] = tw; FW.twp[i] = Math.random() * TAU;
+    }
+
+    function pickFw() { return theme.fw[(Math.random() * theme.fw.length) | 0]; }
+    function pickFwColors(k) {
+      var arr = theme.fw.slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = (Math.random() * (i + 1)) | 0;
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return arr.slice(0, Math.max(1, k));
+    }
+
+    function launchRocket(type, opts) {
+      opts = opts || {};
+      var spread = clamp(cam.aspect / 1.5, 0.42, 1);
+      var x = opts.x !== undefined ? opts.x : rand(-6.4, 6.4) * spread;
+      var y0 = -3.4;
+      var targetY = opts.y !== undefined ? opts.y : rand(0.8, 2.5);
+      var ttl = 0.62 + Math.random() * 0.24;
+      var g = 3.0;
+      var vy = (targetY - y0 + 0.5 * g * ttl * ttl) / ttl;
+      rockets.push({
+        x: x, y: y0, z: rand(-3.2, 1.6),
+        vx: rand(-0.5, 0.5), vy: vy, vz: rand(-0.3, 0.3),
+        t: 0, ttl: ttl, type: type,
+        scale: (opts.scale || rand(0.85, 1.12)) * (0.72 + 0.28 * spread),
+        colors: opts.colors || null,
+        trail: 0
+      });
+    }
+
+    function spawnBurst(x, y, z, type, opts) {
+      opts = opts || {};
+      var sc = opts.scale === undefined ? 1 : opts.scale;
+      var cols = opts.colors || pickFwColors(Math.random() < 0.55 ? 1 : 2);
+      var c0 = cols[0], c1 = cols[1] || cols[0];
+      var i, n, u, ph, s, sp, c, a;
+
+      /* 爆心闪光：每个烟花炸开瞬间都有一团高亮白芯 */
+      for (i = 0; i < 16; i++) {
+        u = Math.random() * 2 - 1; ph = Math.random() * TAU; s = Math.sqrt(1 - u * u);
+        sp = (2.2 + Math.random() * 3.4) * sc;
+        spawnParticle(x, y, z, s * Math.cos(ph) * sp, u * sp, s * Math.sin(ph) * sp, 0.45 + Math.random() * 0.28, 5.6 + Math.random() * 2.6, 3.4, 3.15, 3.3, 0.2, 0.8, 0);
+      }
+
+      if (type === 'ring') {
+        n = 320;
+        var nx = rand(-0.45, 0.45), ny = rand(-0.5, 0.5), nz = 1;
+        var nl = Math.hypot(nx, ny, nz);
+        var ax = nx / nl, ay = ny / nl, az = nz / nl;
+        var ux = az, uz = -ax;
+        var ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;
+        var wx = ay * uz - az * 0, wy = az * ux - ax * uz, wz = ax * 0 - ay * ux;
+        var speed = 8.4 * sc;
+        for (i = 0; i < n; i++) {
+          a = (i / n) * TAU + rand(-0.04, 0.04);
+          sp = speed * (0.95 + Math.random() * 0.1);
+          var ca = Math.cos(a), sa = Math.sin(a);
+          var dx = ux * ca + wx * sa, dy = 0 + wy * sa, dz = uz * ca + wz * sa;
+          c = Math.random() < 0.85 ? c0 : WHITE;
+          spawnParticle(x, y, z, dx * sp, dy * sp, dz * sp, 1.9 + Math.random() * 0.9, 3.0 + Math.random() * 1.8, c[0], c[1], c[2], 0.10, 1.7, Math.random() < 0.3 ? 0.8 : 0);
+        }
+        for (i = 0; i < 140; i++) {
+          u = Math.random() * 2 - 1; ph = Math.random() * TAU; s = Math.sqrt(1 - u * u);
+          sp = speed * 0.42 * Math.random();
+          spawnParticle(x, y, z, s * Math.cos(ph) * sp, u * sp, s * Math.sin(ph) * sp, 1.2 + Math.random() * 0.6, 2.6 + Math.random() * 1.4, 3.2, 3.0, 3.3, 0.10, 1.4, 0);
+        }
+        return;
+      }
+      if (type === 'willow') {
+        n = 420;
+        for (i = 0; i < n; i++) {
+          u = Math.random() * 2 - 1; ph = Math.random() * TAU; s = Math.sqrt(1 - u * u);
+          sp = 5.4 * sc * (0.75 + Math.random() * 0.5);
+          c = Math.random() < 0.8 ? GOLD : c0;
+          spawnParticle(x, y, z, s * Math.cos(ph) * sp, u * sp, s * Math.sin(ph) * sp, 3.0 + Math.random() * 1.2, 2.7 + Math.random() * 1.6, c[0], c[1], c[2], 0.36, 3.1, 1.1);
+        }
+        return;
+      }
+      if (type === 'chrys') {
+        n = 580;
+        for (i = 0; i < n; i++) {
+          u = Math.random() * 2 - 1; ph = Math.random() * TAU; s = Math.sqrt(1 - u * u);
+          var inner = i % 3 === 0;
+          sp = 9.4 * sc * (inner ? 0.5 : 1.0) * (0.9 + Math.random() * 0.2);
+          c = Math.random() < 0.6 ? c0 : (Math.random() < 0.5 ? c1 : WHITE);
+          spawnParticle(x, y, z, s * Math.cos(ph) * sp, u * sp, s * Math.sin(ph) * sp, 2.0 + Math.random() * 1.2, 2.8 + Math.random() * 1.9, c[0], c[1], c[2], 0.11, 1.9, 1.7);
+        }
+        return;
+      }
+      if (type === 'palm') {
+        var arms = 12, per = 22;
+        for (var ai = 0; ai < arms; ai++) {
+          var ang = (ai / arms) * TAU + rand(-0.15, 0.15);
+          var up = rand(0.5, 0.95);
+          var hor = Math.sqrt(Math.max(0, 1 - up * up));
+          var pdx = Math.cos(ang) * hor, pdy = up, pdz = Math.sin(ang) * hor;
+          for (i = 0; i < per; i++) {
+            sp = 10.2 * sc * (0.3 + 0.7 * (i / per)) * (0.9 + Math.random() * 0.2);
+            c = i % 4 === 0 ? WHITE : c0;
+            spawnParticle(
+              x, y, z,
+              (pdx + rand(-0.09, 0.09)) * sp, (pdy + rand(-0.09, 0.09)) * sp, (pdz + rand(-0.09, 0.09)) * sp,
+              2.4 + Math.random() * 1.0, 3.4 + Math.random() * 1.8, c[0], c[1], c[2], 0.17, 2.5, 0.6
+            );
+          }
+        }
+        return;
+      }
+      if (type === 'heart') {
+        n = 340;
+        var pink = [3.8, 1.25, 1.85];
+        for (i = 0; i < n; i++) {
+          var t = Math.random() * TAU;
+          var hx = Math.pow(Math.sin(t), 3) * 5.6 * sc;
+          var hy = ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16) * 5.6 * sc;
+          c = Math.random() < 0.72 ? pink : (Math.random() < 0.5 ? c0 : WHITE);
+          spawnParticle(x, y, z, hx + rand(-0.3, 0.3), hy + rand(-0.3, 0.3), rand(-0.7, 0.7), 2.4 + Math.random() * 0.8, 3.0 + Math.random() * 1.6, c[0], c[1], c[2], 0.12, 1.0, Math.random() < 0.4 ? 1.2 : 0);
+        }
+        return;
+      }
+      /* 默认：牡丹（peony） */
+      n = 620;
+      var base = 9.8 * sc;
+      for (i = 0; i < n; i++) {
+        u = Math.random() * 2 - 1; ph = Math.random() * TAU; s = Math.sqrt(1 - u * u);
+        sp = base * (0.22 + 0.78 * Math.pow(Math.random(), 0.45));
+        c = Math.random() < 0.72 ? c0 : (Math.random() < 0.5 ? c1 : WHITE);
+        spawnParticle(x, y, z, s * Math.cos(ph) * sp, u * sp, s * Math.sin(ph) * sp, 1.7 + Math.random() * 1.0, 2.9 + Math.random() * 2.1, c[0], c[1], c[2], 0.095, 1.8, Math.random() < 0.35 ? 0.8 : 0);
+      }
+    }
+
+    /* 文字烟花采样（带缓存） */
+    var textMaskCache = new Map();
+    function getTextMask(text) {
+      if (textMaskCache.has(text)) return textMaskCache.get(text);
+      var font = '900 160px "Arial Black", "Helvetica Neue", Impact, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
+      var probe = document.createElement('canvas').getContext('2d');
+      probe.font = font;
+      var tw = Math.ceil(probe.measureText(text).width);
+      var cw = Math.max(220, tw + 80), ch = 260;
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(text, cw / 2, ch / 2 + 6);
+      var img = ctx.getImageData(0, 0, cw, ch).data;
+      var pts = [];
+      for (var y = 1; y < ch; y += 2) {
+        for (var x = 1; x < cw; x += 2) {
+          if (img[(y * cw + x) * 4 + 3] > 120) pts.push(x, y);
+        }
+      }
+      var mask = { pts: pts, w: cw, h: ch };
+      textMaskCache.set(text, mask);
+      if (textMaskCache.size > 8) textMaskCache.delete(textMaskCache.keys().next().value);
+      return mask;
+    }
+
+    function spawnTextFirework(text, x, y, z, opts) {
+      opts = opts || {};
+      text = String(text || '').trim().slice(0, 12);
+      if (!text) return;
+      var mask = getTextMask(text);
+      if (!mask.pts.length) {
+        spawnBurst(x, y, z, 'peony', { scale: 1.15, colors: [theme.textFw, WHITE] });
+        return;
+      }
+      var spread = clamp(cam.aspect / 1.5, 0.5, 1);
+      var fit = 0.62 + 0.38 * spread;
+      var sc = (opts.scale === undefined ? 1 : opts.scale) * fit;
+      var worldW = 6.4 * sc;
+      var s = worldW / mask.w;
+      var n = Math.min(opts.count || 1300, mask.pts.length / 2);
+      var cMain = theme.textFw, c2 = pickFw();
+      var lnr = -Math.log(0.085);
+      for (var i = 0; i < n; i++) {
+        var k = (Math.random() * (mask.pts.length / 2)) | 0;
+        var px = (mask.pts[k * 2] + rand(-1.1, 1.1) - mask.w / 2) * s;
+        var py = -(mask.pts[k * 2 + 1] + rand(-1.1, 1.1) - mask.h / 2) * s;
+        var c = Math.random() < 0.78 ? cMain : c2;
+        var life = 3.4 + Math.random() * 1.2;
+        var v0 = lnr / (1 - Math.pow(0.085, life));
+        spawnParticle(
+          x + px * 0.05, y + py * 0.05, z + rand(-0.2, 0.2),
+          px * v0 + rand(-0.25, 0.25), py * v0 + rand(-0.25, 0.25), rand(-0.4, 0.4),
+          life, 2.9 + Math.random() * 1.6, c[0], c[1], c[2], 0.085, 0.3, Math.random() < 0.5 ? 0.7 : 0
+        );
+      }
+      /* 中心闪光 */
+      for (var j = 0; j < 70; j++) {
+        var u = Math.random() * 2 - 1, ph = Math.random() * TAU, ss = Math.sqrt(1 - u * u), sp2 = rand(1.2, 3.8);
+        spawnParticle(x, y, z, ss * Math.cos(ph) * sp2, u * sp2, ss * Math.sin(ph) * sp2, 0.7 + Math.random() * 0.5, 2.6 + Math.random(), 3.2, 3.0, 3.3, 0.12, 1.0, 0);
+      }
+    }
+
+    function stepFireworks(dt, now) {
+      if (!FW) return;
+      var i, r;
+      /* 上升的火箭与尾迹 */
+      for (i = rockets.length - 1; i >= 0; i--) {
+        r = rockets[i];
+        r.t += dt;
+        r.vy -= 3.0 * dt;
+        r.x += r.vx * dt; r.y += r.vy * dt; r.z += r.vz * dt;
+        r.trail -= dt;
+        while (r.trail <= 0) {
+          r.trail += 0.016;
+          spawnParticle(r.x + rand(-0.06, 0.06), r.y + rand(-0.12, 0.05), r.z + rand(-0.06, 0.06), rand(-0.4, 0.4), rand(-1.0, -0.3), rand(-0.4, 0.4), rand(0.35, 0.62), rand(1.5, 2.4), TRAIL[0], TRAIL[1], TRAIL[2], 0.15, 0.6, 0);
+        }
+        if (r.t >= r.ttl) {
+          spawnBurst(r.x, r.y, r.z, r.type, { scale: r.scale, colors: r.colors });
+          rockets.splice(i, 1);
+        }
+      }
+      /* 粒子演化并写入渲染缓冲 */
+      var F = FW, M = F.M, out = F.out, n = 0;
+      var tSec = now * 0.001;
+      for (i = 0; i < M; i++) {
+        var l = F.life[i];
+        if (l <= 0) continue;
+        var nl = l - dt;
+        if (nl <= 0) { F.life[i] = 0; continue; }
+        F.life[i] = nl;
+        var dk = Math.pow(F.drag[i], dt);
+        var vx = F.vx[i] * dk, vy = F.vy[i] * dk - F.grav[i] * dt, vz = F.vz[i] * dk;
+        F.vx[i] = vx; F.vy[i] = vy; F.vz[i] = vz;
+        var x = F.x[i] += vx * dt, y = F.y[i] += vy * dt, z = F.z[i] += vz * dt;
+        var u = nl / F.max[i];
+        var fade = Math.pow(u, 0.9);
+        if (F.tw[i] > 0) fade *= 0.55 + 0.45 * Math.sin(tSec * F.tw[i] * 22 + F.twp[i]);
+        if (fade < 0) fade = 0;
+        var sz = F.size[i] * (0.4 + 0.6 * Math.pow(u, 0.6));
+        var o = n * 7;
+        out[o] = x; out[o + 1] = y; out[o + 2] = z;
+        out[o + 3] = F.r[i] * fade; out[o + 4] = F.g[i] * fade; out[o + 5] = F.b[i] * fade;
+        out[o + 6] = sz;
+        n++;
+      }
+      F.count = n;
+      if (n > 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, out, 0, n * 7);
+      }
+    }
+
+    /* ============================================================
+       7 · WebAudio 生成式跨年配乐（无外部音频文件）
+       ============================================================ */
+    var Music = (function () {
+      var ac = null, master = null, comp = null, timer = null;
+      var nextStepTime = 0, step = 0, mode = 'countdown', on = false;
+      var mtof = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+      var PROG = [
+        { bass: 48, notes: [60, 64, 67, 71, 74] },  /* Cmaj9 */
+        { bass: 47, notes: [59, 62, 67, 71] },      /* G/B */
+        { bass: 45, notes: [57, 60, 64, 67, 72] },  /* Am7 */
+        { bass: 41, notes: [53, 57, 60, 64, 69] }   /* Fmaj7 */
+      ];
+      var ARP = [0, 2, 1, 3, 2, 4, 3, 1];
+
+      function ensure() {
+        if (ac) return true;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        try {
+          ac = new AC();
+          master = ac.createGain();
+          master.gain.value = 0;
+          comp = ac.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.ratio.value = 4;
+          var delay = ac.createDelay(1.2);
+          delay.delayTime.value = 0.36;
+          var fb = ac.createGain();
+          fb.gain.value = 0.3;
+          var wet = ac.createGain();
+          wet.gain.value = 0.22;
+          master.connect(comp);
+          comp.connect(ac.destination);
+          master.connect(delay);
+          delay.connect(fb);
+          fb.connect(delay);
+          delay.connect(wet);
+          wet.connect(comp);
+        } catch (e) { ac = null; return false; }
+        return true;
+      }
+      function bell(freq, t, vol, dur) {
+        try {
+          var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+          var g2 = ac.createGain();
+          o.type = 'triangle'; o.frequency.value = freq;
+          o2.type = 'sine'; o2.frequency.value = freq * 2.01;
+          g2.gain.value = 0.25;
+          o2.connect(g2); g2.connect(g); o.connect(g); g.connect(master);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.start(t); o2.start(t);
+          o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+        } catch (e) {}
+      }
+      function pad(freqs, t, dur, vol) {
+        for (var i = 0; i < freqs.length; i++) {
+          for (var k = 0; k < 2; k++) {
+            try {
+              var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+              o.type = k === 0 ? 'sawtooth' : 'triangle';
+              o.frequency.value = freqs[i] * (k === 0 ? 0.997 : 1.003);
+              lp.type = 'lowpass';
+              lp.frequency.value = 780 + (mode === 'celebrate' ? 520 : 0);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+              g.gain.linearRampToValueAtTime(0.0001, t + dur);
+              o.connect(lp); lp.connect(g); g.connect(master);
+              o.start(t); o.stop(t + dur + 0.1);
+            } catch (e) {}
+          }
+        }
+      }
+      function bassNote(freq, t, dur, vol) {
+        try {
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + dur + 0.05);
+        } catch (e) {}
+      }
+      function schedule() {
+        if (!ac || !on) return;
+        var bpm = mode === 'celebrate' ? 96 : 74;
+        var stepDur = 60 / bpm / 2;
+        while (nextStepTime < ac.currentTime + 0.5) {
+          var bar = Math.floor(step / 8) % 4;
+          var ch = PROG[bar];
+          var sInBar = step % 8;
+          var t = nextStepTime;
+          if (sInBar === 0) {
+            bassNote(mtof(ch.bass - 12), t, stepDur * 7.5, 0.15);
+            var lows = [];
+            for (var i = 0; i < ch.notes.length; i++) lows.push(mtof(ch.notes[i] - 12));
+            pad(lows, t, stepDur * 8.4, 0.032);
+          }
+          var play = mode === 'celebrate' ? (step % 2 === 0 ? 1 : 0.8) : (Math.random() < 0.78 ? 1 : 0);
+          if (play > 0) {
+            var idx = ARP[step % 8];
+            var note = ch.notes[idx % ch.notes.length] + 12;
+            bell(mtof(note), t, 0.07 * play * (0.72 + Math.random() * 0.4), 1.7);
+            if (mode === 'celebrate' && step % 4 === 1) bell(mtof(note + 7), t + stepDur / 2, 0.045, 1.4);
+          }
+          if (step % 16 === 14) bell(mtof(ch.notes[4] + 24), t, 0.042, 2.4);
+          step++;
+          nextStepTime += stepDur;
+        }
+      }
+      function setOn(v) {
+        if (v && !ensure()) return false;
+        on = v;
+        if (!ac) return false;
+        if (v) {
+          try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+          nextStepTime = ac.currentTime + 0.08;
+          step = 0;
+          try {
+            master.gain.cancelScheduledValues(ac.currentTime);
+            master.gain.setTargetAtTime(0.5, ac.currentTime, 0.6);
+          } catch (e) {}
+          if (timer) clearInterval(timer);
+          timer = setInterval(schedule, 110);
+          schedule();
+        } else {
+          try { master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.25); } catch (e) {}
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+        return true;
+      }
+      function setMode(m) {
+        mode = m;
+        if (m === 'celebrate' && on && ac) {
+          var notes = [72, 76, 79, 84];
+          for (var i = 0; i < notes.length; i++) {
+            try { bell(mtof(notes[i]), ac.currentTime + 0.05 + i * 0.11, 0.1, 2.6); } catch (e) {}
+          }
+        }
+      }
+      function chime(i) {
+        if (!on || !ac) return;
+        try { bell(mtof(74 + i * 2), ac.currentTime + 0.01, 0.08, 1.2); } catch (e) {}
+      }
+      function isOn() { return on; }
+      return { setOn: setOn, setMode: setMode, chime: chime, isOn: isOn };
+    })();
+
+    /* ============================================================
+       8 · 状态 / 本地存储 / 时间逻辑
+       ============================================================ */
+    var STORE_KEY = 'galaxy-newyear-v1';
+    var state = { themeId: 'goldNoir', quality: 'medium', greeting: '', letter: null, autoRotate: true, nebula: false, toolbarHidden: false };
+
+    var target = 0, targetYear = 0;
+    var naturalCelebrate = false, celebrateYear = 0;
+    var customGreeting = false;
+    var virtualOffset = 0, previewActive = false;
+    var phase = 'countdown'; /* countdown | tick | celebrate */
+    var lastTickNum = -1;
+    var celebrateTimer = 0;
+    var celebrateShownYear = 0;
+
+    var pulse = 0, burstT = -1, morphCur = 0;
+    var introStart = performance.now();
+    var bootAt = performance.now();
+    var lastT = performance.now();
+    var fpsAcc = 0, fpsFrames = 0, fpsVal = 60, lastStatus = 0, lastClock = 0;
+    var plan = [], planIdx = 0, planStart = 0;
+    var nextAmbient = performance.now() + 5200;
+    var lastShowAt = 0;
+    var typingToken = 0;
+    var letterTimer = 0, letterHideTimer = 0;
+    var introTimers = [];
+    var toastTimer = 0;
+
+    function defaultYear() { return naturalCelebrate ? celebrateYear : targetYear; }
+    function defaultGreeting() { return 'Happy New Year ' + defaultYear(); }
+
+    function computeTargets() {
+      var now = Date.now();
+      var d = new Date(now);
+      var y = d.getFullYear();
+      var jan1 = new Date(y, 0, 1, 0, 0, 0, 0).getTime();
+      var nextJan1 = new Date(y + 1, 0, 1, 0, 0, 0, 0).getTime();
+      if (now >= jan1 && now - jan1 < 24 * 3600 * 1000) {
+        /* 1 月 1 日当天：处于跨年庆典，倒数指向下一年 */
+        naturalCelebrate = true;
+        celebrateYear = y;
+        target = new Date(y + 2, 0, 1, 0, 0, 0, 0).getTime();
+        targetYear = y + 1;
+      } else {
+        naturalCelebrate = false;
+        celebrateYear = 0;
+        if (now < nextJan1) { target = nextJan1; targetYear = y + 1; }
+        else { target = new Date(y + 2, 0, 1, 0, 0, 0, 0).getTime(); targetYear = y + 2; }
+      }
+      refreshCountdownLabels();
+    }
+
+    function refreshCountdownLabels() {
+      var cd = $('countdown');
+      if (naturalCelebrate) {
+        $('countdown-label').textContent = celebrateYear + ' 已到来';
+        $('cd-note').textContent = '新年快乐 · 愿新岁胜旧年';
+        cd.classList.add('is-celebrating');
+      } else {
+        $('countdown-label').textContent = '距 ' + targetYear + ' 跨年';
+        $('cd-note').textContent = '星河为证 · 零点相见';
+        cd.classList.remove('is-celebrating');
+      }
+      updateBrand(defaultYear());
+      if (!customGreeting) $('greeting').textContent = defaultGreeting();
+    }
+
+    function updateBrand(year) {
+      var el = document.querySelector('.brand-mark');
+      if (el) el.textContent = '✧ Galaxy New Year ' + year + ' ✧';
+      document.title = 'Galaxy New Year · 星河跨年 ' + year;
+    }
+
+    function defaultLetter() {
+      var y = defaultYear();
+      var prev = naturalCelebrate ? celebrateYear - 1 : y - 1;
+      return {
+        to: 'TO: 亲爱的你',
+        lines: ['旧岁千般皆如意', '新年万事定称心', '愿星河长明，所愿皆成', '今夜零点，我们一起跨年'],
+        sender: '—— ' + prev + ' · 跨年夜',
+        firework: String(y)
+      };
+    }
+    function makeNewYearLetter(year) {
+      return {
+        to: 'TO: ' + year,
+        lines: ['新年快乐！', '旧岁千般皆如意', '新年万事定称心', '愿星河长明 · 所愿皆成'],
+        sender: '—— ' + year + ' · 零点'
+      };
+    }
+    function mergeLetter(l) {
+      var lines = [];
+      if (l && Array.isArray(l.lines)) {
+        for (var i = 0; i < l.lines.length && lines.length < 8; i++) {
+          var s = String(l.lines[i]).trim();
+          if (s) lines.push(s);
+        }
+      }
+      var d = defaultLetter();
+      return {
+        to: String((l && l.to) || d.to).slice(0, 40),
+        lines: lines.length ? lines : d.lines,
+        sender: String((l && l.sender) || '').slice(0, 24),
+        firework: String((l && l.firework) || d.firework).slice(0, 12)
+      };
+    }
+    function restoreState() {
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+      if (saved && typeof saved === 'object') {
+        if (saved.themeId && THEMES[saved.themeId]) state.themeId = saved.themeId;
+        if (saved.quality && QUALITY[saved.quality]) state.quality = saved.quality;
+        if (typeof saved.greeting === 'string') state.greeting = saved.greeting;
+        if (saved.letter && Array.isArray(saved.letter.lines)) state.letter = mergeLetter(saved.letter);
+      }
+      if (!state.letter) state.letter = defaultLetter();
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          themeId: state.themeId, quality: state.quality, greeting: state.greeting, letter: state.letter
+        }));
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       9 · 主题应用 / 粒子重建 / 画质切换
+       ============================================================ */
+    function applyTheme(themeId, silent) {
+      if (!THEMES[themeId]) themeId = 'goldNoir';
+      state.themeId = themeId;
+      theme = THEMES[themeId];
+      var r = document.documentElement.style;
+      r.setProperty('--accent', theme.accent);
+      r.setProperty('--accent-soft', theme.accentSoft);
+      r.setProperty('--greeting-color', theme.greeting);
+      r.setProperty('--greeting-shadow', theme.greetingShadow);
+      r.setProperty('--sky-a', theme.skyA);
+      r.setProperty('--sky-b', theme.skyB);
+      var dots = document.querySelectorAll('.theme-dot');
+      for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('active', dots[i].dataset.theme === themeId);
+      if (meshes.sc) {
+        fillSculptureColor(meshes.sc, theme); uploadColor(meshes.sc);
+        fillRingColor(meshes.ring, theme); uploadColor(meshes.ring);
+        fillStarColor(meshes.stars, theme); uploadColor(meshes.stars);
+        fillDustColor(meshes.dust, theme); uploadColor(meshes.dust);
+      }
+      if (!silent) { saveState(); updateStatus(); }
+    }
+
+    function buildThemeDots() {
+      var group = $('theme-group');
+      group.innerHTML = '';
+      for (var i = 0; i < THEME_ORDER.length; i++) {
+        (function (id) {
+          var th = THEMES[id];
+          var b = document.createElement('button');
+          b.className = 'theme-dot';
+          b.type = 'button';
+          b.dataset.theme = id;
+          b.title = th.name;
+          b.setAttribute('aria-label', '主题配色：' + th.name);
+          b.style.background = th.swatch;
+          b.addEventListener('click', function () {
+            applyTheme(id);
+            toast('配色 · ' + th.name, 1400);
+          });
+          group.appendChild(b);
+        })(THEME_ORDER[i]);
+      }
+    }
+
+    function rebuildParticles() {
+      var q = QUALITY[state.quality];
+      for (var k in meshes) {
+        var m = meshes[k];
+        if (!m) continue;
+        if (m.vao) gl.deleteVertexArray(m.vao);
+        if (m.bufs) for (var bk in m.bufs) gl.deleteBuffer(m.bufs[bk]);
+      }
+      meshes = {};
+
+      var sc = buildSculpture(q);
+      fillSculptureColor(sc, theme);
+      sc.bufs = { aTarget: makeBuf(sc.target), aScatter: makeBuf(sc.scatter), aInfo: makeBuf(sc.info), aColor: makeBuf(sc.color) };
+      sc.vao = makeVAO([[sc.bufs.aTarget, 0, 3], [sc.bufs.aScatter, 1, 3], [sc.bufs.aInfo, 2, 4], [sc.bufs.aColor, 3, 3]]);
+      meshes.sc = sc;
+
+      var ring = buildRing(q);
+      fillRingColor(ring, theme);
+      ring.bufs = { aDisc: makeBuf(ring.disc), aInfo: makeBuf(ring.info), aColor: makeBuf(ring.color) };
+      ring.vao = makeVAO([[ring.bufs.aDisc, 0, 4], [ring.bufs.aInfo, 1, 4], [ring.bufs.aColor, 2, 3]]);
+      meshes.ring = ring;
+
+      var stars = buildStars(q);
+      fillStarColor(stars, theme);
+      stars.bufs = { aPos: makeBuf(stars.pos), aColor: makeBuf(stars.color), aInfo: makeBuf(stars.info) };
+      stars.vao = makeVAO([[stars.bufs.aPos, 0, 3], [stars.bufs.aColor, 1, 3], [stars.bufs.aInfo, 2, 3]]);
+      meshes.stars = stars;
+
+      var dust = buildDust(q);
+      fillDustColor(dust, theme);
+      dust.bufs = { aBase: makeBuf(dust.base), aColor: makeBuf(dust.color), aInfo: makeBuf(dust.info) };
+      dust.vao = makeVAO([[dust.bufs.aBase, 0, 3], [dust.bufs.aColor, 1, 3], [dust.bufs.aInfo, 2, 3]]);
+      meshes.dust = dust;
+
+      buildFireworks(q);
+    }
+
+    function updateStatus() {
+      var q = QUALITY[state.quality];
+      var total = q.sculpture + q.ring + q.stars + q.dust;
+      $('status').textContent = total.toLocaleString('en-US') + ' 粒子 · ' + theme.name + ' · ' + (naturalCelebrate ? celebrateYear + ' 新年快乐' : targetYear + ' 跨年') + ' · ' + Math.round(fpsVal) + ' FPS';
+    }
+
+    /* ============================================================
+       10 · 信件打字机 / 提示
+       ============================================================ */
+    function toast(msg, ms) {
+      var el = $('hint');
+      el.textContent = msg;
+      el.classList.add('is-toast');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('is-toast');
+        el.textContent = HINT_TEXT;
+      }, ms || 1800);
+    }
+
+    function renderLetterStatic(letter) {
+      $('poetry-to').textContent = letter.to || '';
+      var box = $('poetry-lines');
+      box.innerHTML = '';
+      var lines = letter.lines || [];
+      for (var i = 0; i < lines.length; i++) {
+        var row = document.createElement('div');
+        row.className = 'poetry-line';
+        row.textContent = lines[i];
+        box.appendChild(row);
+      }
+      if (letter.sender) {
+        var s = document.createElement('div');
+        s.className = 'poetry-sender show';
+        s.textContent = letter.sender;
+        box.appendChild(s);
+      }
+    }
+
+    function typeLetter(letter, opts) {
+      var token = ++typingToken;
+      var box = $('poetry-lines');
+      box.innerHTML = '';
+      $('poetry-to').textContent = letter.to || '';
+      var lines = letter.lines || [];
+      var speed = opts.speed || 46;
+      var onDone = opts.onDone || function () {};
+      var li = 0, ci = 0, curSpan = null;
+      var cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+
+      function finish() {
+        cursor.remove();
+        if (letter.sender) {
+          var s = document.createElement('div');
+          s.className = 'poetry-sender';
+          s.textContent = letter.sender;
+          box.appendChild(s);
+          requestAnimationFrame(function () { s.classList.add('show'); });
+        }
+        onDone();
+      }
+      function step() {
+        if (token !== typingToken) return;
+        if (li >= lines.length) { finish(); return; }
+        var line = lines[li];
+        if (!curSpan) {
+          var row = document.createElement('div');
+          row.className = 'poetry-line';
+          curSpan = document.createElement('span');
+          row.appendChild(curSpan);
+          row.appendChild(cursor);
+          box.appendChild(row);
+        }
+        if (ci < line.length) {
+          curSpan.textContent += line.charAt(ci);
+          ci++;
+          setTimeout(step, speed + Math.random() * 34);
+        } else {
+          li++;
+          ci = 0;
+          curSpan = null;
+          setTimeout(step, 240);
+        }
+      }
+      step();
+    }
+
+    function showLetter(letter, opts) {
+      opts = opts || {};
+      var hold = opts.hold === undefined ? 5200 : opts.hold;
+      var speed = opts.speed || 46;
+      var wrap = $('intro-poetry');
+      clearTimeout(letterTimer);
+      clearTimeout(letterHideTimer);
+      wrap.classList.remove('hidden', 'is-fading');
+      requestAnimationFrame(function () { wrap.classList.add('is-visible'); });
+      var begin = function () {
+        var finish = function () {
+          letterHideTimer = setTimeout(function () {
+            wrap.classList.add('is-fading');
+            letterHideTimer = setTimeout(function () {
+              wrap.classList.add('hidden');
+              wrap.classList.remove('is-visible', 'is-fading');
+            }, 3100);
+          }, hold);
+        };
+        if (opts.instant || reducedMotion) {
+          typingToken++;
+          renderLetterStatic(letter);
+          finish();
+        } else {
+          typeLetter(letter, { speed: speed, onDone: finish });
+        }
+      };
+      if (opts.delay) letterTimer = setTimeout(begin, opts.delay);
+      else begin();
+    }
+
+    function clearIntroTimers() {
+      for (var i = 0; i < introTimers.length; i++) clearTimeout(introTimers[i]);
+      introTimers = [];
+    }
+
+    function playIntro() {
+      clearIntroTimers();
+      clearTimeout(letterTimer);
+      clearTimeout(letterHideTimer);
+      typingToken++;
+      var wrap = $('intro-poetry');
+      wrap.classList.add('hidden');
+      wrap.classList.remove('is-visible', 'is-fading');
+      document.body.classList.add('intro-pending');
+      introStart = performance.now();
+      if (naturalCelebrate) {
+        introTimers.push(setTimeout(function () {
+          document.body.classList.remove('intro-pending');
+        }, 4300));
+        return;
+      }
+      introTimers.push(setTimeout(function () {
+        showLetter(state.letter, { hold: 5200, speed: 46 });
+      }, 3400));
+      introTimers.push(setTimeout(function () {
+        document.body.classList.remove('intro-pending');
+      }, 4300));
+    }
+
+    /* ============================================================
+       11 · 倒计时 / 跨年仪式
+       ============================================================ */
+    function setText(id, txt) {
+      var el = $(id);
+      if (el.textContent !== String(txt)) el.textContent = String(txt);
+    }
+    function setCountdownNumbers(diff) {
+      var total = Math.max(0, Math.floor(diff / 1000));
+      var d = Math.floor(total / 86400);
+      var h = Math.floor((total % 86400) / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      setText('cd-days', pad2(d));
+      setText('cd-hours', pad2(h));
+      setText('cd-mins', pad2(m));
+      setText('cd-secs', pad2(s));
+    }
+
+    function firePulse(amount) { pulse = Math.max(pulse, amount); }
+
+    function flashScreen() {
+      var el = $('flash');
+      el.classList.remove('go');
+      void el.offsetWidth;
+      el.classList.add('go');
+    }
+
+    function tickClock() {
+      if (phase === 'celebrate') return;
+      var diff = target - (Date.now() + virtualOffset);
+      if (diff <= 0) { enterCelebrate(false); return; }
+      if (diff <= 10000) {
+        if (phase !== 'tick') {
+          phase = 'tick';
+          $('finale-tick').classList.remove('hidden');
+          document.body.classList.add('ticking');
+          lastTickNum = -1;
+        }
+        var n = Math.ceil(diff / 1000);
+        if (n !== lastTickNum) {
+          lastTickNum = n;
+          var el = $('tick-num');
+          el.textContent = String(n);
+          if (n === 10) $('finale-tick').querySelector('.tick-sub').textContent = (celebratingTargetYear()) + ' 即将到来';
+          el.classList.remove('pop');
+          void el.offsetWidth;
+          el.classList.add('pop');
+          firePulse(0.9);
+          spawnBurst(0, 1.35, 2.6, 'peony', { scale: 0.42, colors: [[3.8, 2.9, 1.15], WHITE] });
+          Music.chime(n);
+        }
+        return;
+      }
+      if (phase === 'tick') {
+        phase = 'countdown';
+        $('finale-tick').classList.add('hidden');
+        document.body.classList.remove('ticking');
+      }
+      setCountdownNumbers(diff);
+    }
+
+    function celebratingTargetYear() {
+      return (naturalCelebrate && phase !== 'celebrate') ? celebrateYear : targetYear;
+    }
+
+    function startCelebrationShow(yearLabel) {
+      plan = []; planIdx = 0; planStart = performance.now();
+      var fwText = (state.letter.firework || yearLabel).trim() || yearLabel;
+      var add = function (t, fn) { plan.push({ t: t, fn: fn }); };
+
+      add(0.02, function () {
+        var xs = [-5.4, -2.7, 0, 2.7, 5.4];
+        for (var i = 0; i < xs.length; i++) {
+          spawnBurst(xs[i], 1.3 + (i % 2) * 1.1, rand(-1.8, 1.2), i % 2 ? 'palm' : 'peony', { scale: 1.15 });
+        }
+      });
+      add(0.5, function () { spawnTextFirework(yearLabel, 0, 2.5, 2.2, { scale: 1.05, count: 1300 }); });
+      add(2.5, function () { spawnBurst(0, 2.2, 0.6, 'ring', { scale: 1.7, colors: [theme.fw[0], theme.fw[3] || WHITE] }); });
+      add(7.0, function () { spawnBurst(-3.6, 2.6, 0.2, 'ring', { scale: 1.15 }); });
+      add(7.25, function () { spawnBurst(3.6, 2.6, 0.2, 'ring', { scale: 1.15 }); });
+
+      var types = ['peony', 'chrys', 'willow', 'peony', 'heart', 'ring', 'palm', 'chrys'];
+      var tt = 1.0, k = 0;
+      while (tt < 17.6) {
+        (function (tm, ty) {
+          add(tm, function () { launchRocket(ty, { scale: rand(0.82, 1.12) }); });
+        })(tt, types[k % types.length]);
+        tt += 0.30 + Math.random() * 0.36 + (k % 6 === 5 ? 0.4 : 0);
+        k++;
+      }
+      add(4.7, function () { spawnTextFirework('新年快乐', 0, 2.55, 2.4, { scale: 1.0, count: 1400 }); });
+      add(9.6, function () { spawnTextFirework(fwText, 0, 2.5, 2.2, { scale: 1.0, count: 1300 }); });
+      add(13.9, function () { spawnTextFirework('新年快乐', 0, 2.55, 2.4, { scale: 1.0, count: 1400 }); });
+      add(17.8, function () {
+        spawnTextFirework(yearLabel, 0, 2.45, 2.2, { scale: 1.08, count: 1350 });
+        for (var i = 0; i < 4; i++) spawnBurst(rand(-5, 5), rand(1.2, 3.0), rand(-1.5, 1.0), i % 2 ? 'chrys' : 'peony', { scale: 1.2 });
+      });
+      plan.sort(function (a, b) { return a.t - b.t; });
+    }
+
+    function enterCelebrate(fromNatural) {
+      if (phase === 'celebrate') return;
+      phase = 'celebrate';
+      lastTickNum = -1;
+      $('finale-tick').classList.add('hidden');
+      document.body.classList.remove('ticking');
+      var year = (fromNatural && naturalCelebrate) ? celebrateYear : targetYear;
+      celebrateShownYear = year;
+      burstT = performance.now();
+      firePulse(1.4);
+      flashScreen();
+      Music.setMode('celebrate');
+
+      $('countdown-label').textContent = year + ' 已到来';
+      $('cd-note').textContent = '新年快乐 · 愿新岁胜旧年';
+      $('countdown').classList.add('is-celebrating');
+      if (!customGreeting) $('greeting').textContent = 'Happy New Year ' + year;
+      updateBrand(year);
+
+      setTimeout(function () {
+        if (phase === 'celebrate') showLetter(makeNewYearLetter(year), { hold: 8200, speed: 54 });
+      }, 1200);
+
+      startCelebrationShow(String(year));
+
+      if (previewActive) {
+        clearTimeout(celebrateTimer);
+        celebrateTimer = setTimeout(function () { exitCelebrateToCountdown(); }, 19500);
+      }
+    }
+
+    function resetCountdownUI() {
+      $('countdown').classList.remove('is-celebrating');
+      $('countdown-label').textContent = '距 ' + targetYear + ' 跨年';
+      $('cd-note').textContent = '星河为证 · 零点相见';
+      if (!customGreeting) $('greeting').textContent = defaultGreeting();
+      updateBrand(defaultYear());
+      var bp = $('btn-preview');
+      bp.disabled = false;
+      bp.classList.remove('active');
+    }
+
+    function exitCelebrateToCountdown() {
+      clearTimeout(celebrateTimer);
+      previewActive = false;
+      virtualOffset = 0;
+      plan = []; planIdx = 0;
+      computeTargets();
+      phase = 'countdown';
+      $('finale-tick').classList.add('hidden');
+      document.body.classList.remove('ticking');
+      if (naturalCelebrate) {
+        /* 恰巧真实零点已到：切入真实庆典 */
+        enterCelebrate(true);
+        return;
+      }
+      resetCountdownUI();
+      Music.setMode('countdown');
+      toast('预演结束 · 已恢复真实倒数', 2400);
+      tickClock();
+    }
+
+    function startPreview() {
+      if (previewActive) return;
+      if (phase === 'celebrate') { toast('正在跨年庆典中…', 1400); return; }
+      if (phase === 'tick') { toast('倒数进行中…', 1200); return; }
+      previewActive = true;
+      phase = 'countdown';
+      virtualOffset = target - Date.now() - 10300;
+      lastTickNum = -1;
+      var bp = $('btn-preview');
+      bp.classList.add('active');
+      toast('跨年预演 · 最后 10 秒倒数即将开始', 2400);
+      tickClock();
+    }
+
+    function ambientFireworks(now) {
+      if (now < nextAmbient) return;
+      if (!reducedMotion && now - introStart < 4200) { nextAmbient = now + 600; return; }
+      if (phase === 'celebrate') {
+        if (planIdx >= plan.length) {
+          launchRocket(Math.random() < 0.5 ? 'peony' : 'chrys', { scale: rand(0.8, 1.05) });
+          nextAmbient = now + rand(1900, 3800);
+        } else {
+          nextAmbient = now + 400;
+        }
+        return;
+      }
+      if (phase === 'tick') { nextAmbient = now + 2000; return; }
+      launchRocket(Math.random() < 0.5 ? 'peony' : 'willow', { scale: rand(0.55, 0.8) });
+      nextAmbient = now + rand(4200, 7600);
+    }
+
+    function manualFireworkShow() {
+      var now = performance.now();
+      if (now - lastShowAt < 4000) return;
+      lastShowAt = now;
+      var seq = ['peony', 'chrys', 'ring', 'willow', 'heart', 'palm', 'peony', 'chrys'];
+      for (var i = 0; i < seq.length; i++) {
+        (function (ty, idx) {
+          setTimeout(function () { launchRocket(ty, { scale: 0.95 + Math.random() * 0.25 }); }, idx * 230);
+        })(seq[i], i);
+      }
+      setTimeout(function () {
+        spawnTextFirework(state.letter.firework || String(defaultYear()), 0, 2.45, 2.1, { scale: 1.0, count: 1300 });
+      }, 1100);
+      toast('烟花秀 · 为你点亮夜空', 1600);
+    }
+
+    /* ============================================================
+       12 · 工具栏交互 / 弹窗 / 手势
+       ============================================================ */
+    function toggleAutoRotate() {
+      state.autoRotate = !state.autoRotate;
+      var btn = $('btn-rotate');
+      btn.textContent = state.autoRotate ? '❚❚' : '▶';
+      btn.title = (state.autoRotate ? '暂停' : '继续') + '旋转 (Space)';
+      btn.setAttribute('aria-label', state.autoRotate ? '暂停自动旋转' : '继续自动旋转');
+    }
+    function toggleMode() {
+      state.nebula = !state.nebula;
+      $('mode-label').textContent = state.nebula ? '聚合成字' : '星云散开';
+      $('btn-mode').classList.toggle('active', state.nebula);
+      if (state.nebula) firePulse(0.35);
+    }
+    function resetCamera() {
+      cam.dYaw = 0;
+      cam.dPitch = 0.12;
+      cam.dZoom = 1;
+    }
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    }
+    function setToolbarHidden(v) {
+      state.toolbarHidden = !!v;
+      document.body.classList.toggle('toolbar-hidden', state.toolbarHidden);
+      $('btn-toolbar-show').classList.toggle('hidden', !state.toolbarHidden);
+    }
+    function toggleSound() {
+      var btn = $('btn-sound');
+      if (btn.classList.contains('pending')) {
+        var ok = Music.setOn(true);
+        if (!ok) { toast('当前浏览器不支持音频播放', 1600); return; }
+        btn.classList.remove('pending');
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.title = '关闭音乐 (M)';
+        btn.setAttribute('aria-label', '关闭音乐');
+        if (phase === 'celebrate') Music.setMode('celebrate');
+        toast('配乐已开启 · 跨年夜的星河乐章', 1600);
+      } else {
+        var on = !Music.isOn();
+        Music.setOn(on);
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.title = on ? '关闭音乐 (M)' : '已静音，点击开启音乐 (M)';
+        btn.setAttribute('aria-label', on ? '关闭音乐' : '开启音乐');
+      }
+    }
+    function onQualityChange(e) {
+      var v = e.target.value;
+      if (!QUALITY[v]) return;
+      state.quality = v;
+      saveState();
+      rebuildParticles();
+      resize();
+      updateStatus();
+      toast('画质 · ' + QUALITY[v].label, 1400);
+    }
+
+    function openBlessingModal() {
+      $('input-letter-to').value = state.letter.to || '';
+      $('input-letter-body').value = (state.letter.lines || []).join('\n');
+      $('input-letter-sender').value = state.letter.sender || '';
+      $('input-firework-text').value = state.letter.firework || '';
+      $('blessing-modal').classList.remove('hidden');
+      setTimeout(function () {
+        try { var el = $('input-letter-to'); el.focus(); el.select(); } catch (e) {}
+      }, 60);
+    }
+    function closeBlessingModal() { $('blessing-modal').classList.add('hidden'); }
+    function saveBlessingModal() {
+      var d = defaultLetter();
+      var to = $('input-letter-to').value.trim().slice(0, 40);
+      var raw = $('input-letter-body').value.split(/\r?\n/);
+      var lines = [];
+      for (var i = 0; i < raw.length && lines.length < 8; i++) {
+        var s = raw[i].trim();
+        if (s) lines.push(s);
+      }
+      var sender = $('input-letter-sender').value.trim().slice(0, 24);
+      var fw = $('input-firework-text').value.trim().slice(0, 12);
+      state.letter = {
+        to: to || d.to,
+        lines: lines.length ? lines : d.lines,
+        sender: sender,
+        firework: fw || d.firework
+      };
+      saveState();
+      closeBlessingModal();
+      if (phase !== 'celebrate') showLetter(state.letter, { hold: 6200, speed: 46 });
+      toast('祝福已保存', 1500);
+    }
+    function resetBlessingModal() {
+      var d = defaultLetter();
+      $('input-letter-to').value = d.to;
+      $('input-letter-body').value = d.lines.join('\n');
+      $('input-letter-sender').value = d.sender;
+      $('input-firework-text').value = d.firework;
+    }
+
+    function bindGreeting() {
+      var el = $('greeting');
+      el.addEventListener('click', function () {
+        if (el.isContentEditable) return;
+        el.contentEditable = 'true';
+        try { el.focus(); } catch (e) {}
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(el);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {}
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+        else if (e.key === 'Escape') {
+          e.preventDefault();
+          el.textContent = customGreeting ? state.greeting : defaultGreeting();
+          el.blur();
+        }
+        e.stopPropagation();
+      });
+      el.addEventListener('blur', function () {
+        el.contentEditable = 'false';
+        var txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!txt || txt === defaultGreeting()) {
+          customGreeting = false;
+          state.greeting = '';
+          el.textContent = defaultGreeting();
+        } else {
+          customGreeting = true;
+          state.greeting = txt;
+          el.textContent = txt;
+        }
+        saveState();
+      });
+    }
+
+    /* 画布：拖拽旋转 / 滚轮缩放 / 双指缩放 / 点击撒星光 */
+    var pointers = new Map();
+    var lastX = 0, lastY = 0, pinchDist = 0, downX = 0, downY = 0, downT = 0, moved = false;
+
+    function onCanvasClick(cx, cy) {
+      var p = unprojectToZ0(cx, cy);
+      if (!p) return;
+      for (var i = 0; i < 52; i++) {
+        var u = Math.random() * 2 - 1, ph = Math.random() * TAU, s = Math.sqrt(1 - u * u);
+        var sp = 1.2 + Math.random() * 2.6;
+        var c = Math.random() < 0.7 ? theme.fw[0] : WHITE;
+        spawnParticle(p[0], p[1], p[2], s * Math.cos(ph) * sp, u * sp + 0.6, s * Math.sin(ph) * sp, 0.8 + Math.random() * 0.8, 1.8 + Math.random() * 1.6, c[0], c[1], c[2], 0.12, 1.6, Math.random() < 0.5 ? 1.2 : 0);
+      }
+    }
+
+    function bindCanvas() {
+      canvas.addEventListener('pointerdown', function (e) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          dragging = true; moved = false;
+          lastX = e.clientX; lastY = e.clientY;
+          downX = e.clientX; downY = e.clientY; downT = performance.now();
+        } else if (pointers.size === 2) {
+          dragging = false;
+          var arr = Array.from(pointers.values());
+          pinchDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+        }
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        var p = pointers.get(e.pointerId);
+        p.x = e.clientX; p.y = e.clientY;
+        if (pointers.size === 1 && dragging) {
+          var dx = e.clientX - lastX, dy = e.clientY - lastY;
+          lastX = e.clientX; lastY = e.clientY;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) moved = true;
+          cam.dYaw = clamp(cam.dYaw - dx * 0.0042, -1.05, 1.05);
+          cam.dPitch = clamp(cam.dPitch + dy * 0.0032, -0.32, 0.58);
+        } else if (pointers.size === 2) {
+          var arr = Array.from(pointers.values());
+          var d = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+          if (pinchDist > 0) cam.dZoom = clamp(cam.dZoom * (pinchDist / Math.max(1, d)), 0.6, 1.95);
+          pinchDist = d; moved = true;
+        }
+      });
+      var endPointer = function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.delete(e.pointerId);
+        if (pointers.size === 0) {
+          var wasDrag = moved;
+          dragging = false;
+          if (!wasDrag && e.type === 'pointerup' && performance.now() - downT < 500) onCanvasClick(e.clientX, e.clientY);
+        } else if (pointers.size === 1) {
+          var p = Array.from(pointers.values())[0];
+          lastX = p.x; lastY = p.y; dragging = true;
+        }
+      };
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        cam.dZoom = clamp(cam.dZoom * Math.exp(e.deltaY * 0.0009), 0.6, 1.95);
+      }, { passive: false });
+    }
+
+    function onKeyDown(e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = (e.key || '').toLowerCase();
+      if (e.code === 'Space') { e.preventDefault(); toggleAutoRotate(); }
+      else if (k === 'i') playIntro();
+      else if (k === 'x') toggleMode();
+      else if (k === 'r') resetCamera();
+      else if (k === 'f') toggleFullscreen();
+      else if (k === 'h') setToolbarHidden(!state.toolbarHidden);
+      else if (k === 'm') toggleSound();
+      else if (k === 'escape') closeBlessingModal();
+    }
+
+    function bindUI() {
+      $('btn-rotate').addEventListener('click', toggleAutoRotate);
+      $('btn-replay').addEventListener('click', function () { playIntro(); toast('重播开场', 1200); });
+      $('btn-mode').addEventListener('click', toggleMode);
+      $('btn-fireworks').addEventListener('click', manualFireworkShow);
+      $('btn-preview').addEventListener('click', startPreview);
+      $('select-quality').value = state.quality;
+      $('select-quality').addEventListener('change', onQualityChange);
+      $('btn-blessing').addEventListener('click', openBlessingModal);
+      $('btn-blessing-close').addEventListener('click', closeBlessingModal);
+      $('btn-blessing-cancel').addEventListener('click', closeBlessingModal);
+      $('btn-blessing-save').addEventListener('click', saveBlessingModal);
+      $('btn-blessing-reset').addEventListener('click', resetBlessingModal);
+      $('btn-reset').addEventListener('click', resetCamera);
+      $('btn-full').addEventListener('click', toggleFullscreen);
+      $('btn-toolbar-hide').addEventListener('click', function () { setToolbarHidden(true); });
+      $('btn-toolbar-show').addEventListener('click', function () { setToolbarHidden(false); });
+      $('btn-sound').addEventListener('click', toggleSound);
+      $('blessing-modal').addEventListener('pointerdown', function (e) {
+        if (e.target === $('blessing-modal')) closeBlessingModal();
+      });
+      $('poetry-letter').addEventListener('click', openBlessingModal);
+      document.addEventListener('fullscreenchange', function () {
+        $('btn-full').textContent = document.fullscreenElement ? '退出' : '全屏';
+      });
+      window.addEventListener('keydown', onKeyDown);
+      bindCanvas();
+      bindGreeting();
+      setTimeout(function () {
+        try { getTextMask(String(targetYear)); getTextMask('新年快乐'); } catch (e) {}
+      }, 4200);
+    }
+
+    /* ============================================================
+       13 · 渲染主循环
+       ============================================================ */
+    function drawScene(t, introT, burst) {
+      var w = canvas.width, h = canvas.height;
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.disable(gl.DEPTH_TEST);
+      var PS = h / 900;
+      var q = QUALITY[state.quality];
+      var proj = cam.proj, view = cam.view;
+      var p, u, m;
+
+      /* 繁星 */
+      p = progs.stars; u = p.u; m = meshes.stars;
+      gl.useProgram(p.prog);
+      um4(u, 'uProj', proj); um4(u, 'uView', view);
+      uf(u, 'uTime', t); uf(u, 'uPointScale', PS); uf(u, 'uGlobal', 1.0); uf(u, 'uBright', 0.82);
+      gl.bindVertexArray(m.vao);
+      gl.drawArrays(gl.POINTS, 0, m.N);
+
+      /* 浮尘 */
+      p = progs.dust; u = p.u; m = meshes.dust;
+      gl.useProgram(p.prog);
+      um4(u, 'uProj', proj); um4(u, 'uView', view);
+      uf(u, 'uTime', t); uf(u, 'uPointScale', PS); uf(u, 'uGlobal', 1.0); uf(u, 'uBright', 0.85);
+      uf(u, 'uMorph', morphCur);
+      gl.bindVertexArray(m.vao);
+      gl.drawArrays(gl.POINTS, 0, m.N);
+
+      /* 星环 */
+      p = progs.ring; u = p.u; m = meshes.ring;
+      gl.useProgram(p.prog);
+      um4(u, 'uProj', proj); um4(u, 'uView', view);
+      uf(u, 'uTime', t); uf(u, 'uMorph', morphCur); uf(u, 'uIntro', introT);
+      uf(u, 'uPulse', pulse); uf(u, 'uBurst', burst);
+      uf(u, 'uSize', q.size * 1.0); uf(u, 'uBright', 1.15); uf(u, 'uPointScale', PS);
+      uf(u, 'uTilt', 0.36); uf(u, 'uRingY', 0.28);
+      uf(u, 'uRingScale', clamp(cam.aspect / 1.25, 0.62, 1.0));
+      gl.bindVertexArray(m.vao);
+      gl.drawArrays(gl.POINTS, 0, m.N);
+
+      /* 「2027」主体 */
+      p = progs.sculpture; u = p.u; m = meshes.sc;
+      gl.useProgram(p.prog);
+      um4(u, 'uProj', proj); um4(u, 'uView', view);
+      uf(u, 'uTime', t); uf(u, 'uMorph', morphCur); uf(u, 'uIntro', introT);
+      uf(u, 'uPulse', pulse); uf(u, 'uBurst', burst);
+      uf(u, 'uSize', q.size); uf(u, 'uBright', q.bright); uf(u, 'uPointScale', PS);
+      gl.bindVertexArray(m.vao);
+      gl.drawArrays(gl.POINTS, 0, m.N);
+
+      /* 烟花 */
+      if (FW && FW.count > 0) {
+        p = progs.fw; u = p.u;
+        gl.useProgram(p.prog);
+        um4(u, 'uProj', proj); um4(u, 'uView', view);
+        uf(u, 'uPointScale', PS);
+        gl.bindVertexArray(FW.vao);
+        gl.drawArrays(gl.POINTS, 0, FW.count);
+      }
+      gl.bindVertexArray(null);
+    }
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = (now - lastT) / 1000;
+      lastT = now;
+      if (dt > 0.1) dt = 0.1;
+      if (dt <= 0) dt = 1 / 60;
+      var t = now * 0.001;
+
+      fpsFrames++; fpsAcc += dt;
+      if (fpsAcc >= 1) { fpsVal = fpsFrames / fpsAcc; fpsFrames = 0; fpsAcc = 0; }
+
+      var introT = reducedMotion ? 99 : Math.max(0, (now - introStart) / 1000);
+
+      var morphTarget = state.nebula ? 1 : 0;
+      morphCur += (morphTarget - morphCur) * damp(2.4, dt);
+
+      pulse *= Math.exp(-dt * 4.0);
+
+      var burst = 0;
+      if (burstT >= 0) {
+        var bt = (now - burstT) / 2800;
+        if (bt >= 1) burstT = -1;
+        else burst = Math.pow(1 - bt, 2.1) * (0.85 + 0.15 * Math.sin(bt * 42) * Math.exp(-bt * 4));
+      }
+
+      if (phase === 'celebrate' && planIdx < plan.length) {
+        var el = (now - planStart) / 1000;
+        var guard = 0;
+        while (planIdx < plan.length && el >= plan[planIdx].t && guard < 30) {
+          try { plan[planIdx].fn(); } catch (e) {}
+          planIdx++;
+          guard++;
+        }
+      }
+      ambientFireworks(now);
+      stepFireworks(dt, now);
+      updateCamera(dt, t);
+
+      if (now - lastClock > 80) { lastClock = now; tickClock(); }
+
+      drawScene(t, introT, burst);
+
+      if (now - lastStatus > 1000) { lastStatus = now; updateStatus(); }
+    }
+
+    /* ============================================================
+       14 · 启动
+       ============================================================ */
+    function initGL() {
+      try {
+        gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+      } catch (e) { gl = null; }
+      if (!gl) {
+        $('webgl-error').classList.remove('hidden');
+        document.body.classList.remove('intro-pending');
+        return false;
+      }
+      canvas.addEventListener('webglcontextlost', function (e) {
+        e.preventDefault();
+        $('webgl-error').classList.remove('hidden');
+      });
+      try {
+        progs.sculpture = makeProgram(SCULPT_VS, POINT_FS);
+        progs.ring = makeProgram(RING_VS, POINT_FS);
+        progs.stars = makeProgram(STAR_VS, POINT_FS);
+        progs.dust = makeProgram(DUST_VS, POINT_FS);
+        progs.fw = makeProgram(FW_VS, POINT_FS);
+      } catch (err) {
+        try { console.error(err); } catch (e2) {}
+        $('webgl-error').classList.remove('hidden');
+        document.body.classList.remove('intro-pending');
+        return false;
+      }
+      return true;
+    }
+
+    function boot() {
+      computeTargets();
+      restoreState();
+
+      if (state.greeting) {
+        customGreeting = true;
+        $('greeting').textContent = state.greeting;
+      } else {
+        customGreeting = false;
+        $('greeting').textContent = defaultGreeting();
+      }
+
+      if (!initGL()) return;
+
+      buildThemeDots();
+      applyTheme(state.themeId, true);
+      rebuildParticles();
+      resize();
+      window.addEventListener('resize', resize);
+      bindUI();
+      tickClock();
+      updateStatus();
+
+      if (reducedMotion) {
+        document.body.classList.remove('intro-pending');
+        introStart = performance.now() - 100000;
+        if (!naturalCelebrate) showLetter(state.letter, { hold: 6000, instant: true });
+      } else {
+        playIntro();
+      }
+
+      requestAnimationFrame(function (ts) {
+        lastT = ts;
+        requestAnimationFrame(frame);
+      });
+
+      if (naturalCelebrate) {
+        setTimeout(function () {
+          if (phase !== 'celebrate') enterCelebrate(true);
+        }, reducedMotion ? 900 : 5200);
+      }
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>
